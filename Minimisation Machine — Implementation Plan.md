@@ -409,6 +409,8 @@ Phase 2 adds the evidence-backed extras and the first real unlock methods. Almos
 
 **Done when:** installing a game puts it straight into the Vault, and the next meeting shows under the clock.
 
+Auto-Vault was later taken out, since a first install can be genuine. What stops uninstalling and reinstalling to get out of the Vault is that an uninstalled app keeps its kind for 24 hours.
+
 ## Phase 3: v2 (hardening and release)
 
 Phase 3 closes the loopholes, adds the remaining features from the spec, and gets the app ready to share. Feed and browser blocking read other apps' screens, so they need the most upkeep; keep their matching rules in data files, not code.

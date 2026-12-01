@@ -1,6 +1,7 @@
 package app.minimise
 
 import android.app.Application
+import android.app.NotificationManager
 import app.minimise.apps.data.PackageWatcher
 import app.minimise.calendar.domain.CalendarFocusScheduler
 import app.minimise.core.di.ApplicationScope
@@ -53,6 +54,8 @@ class MinimiseApp : Application() {
         weeklyReportScheduler.scheduleNext()
         appScope.launch { calendarFocusScheduler.scheduleNext() }
         packageWatcher.start()
+        // New apps no longer go into the Vault on their own, so their "went into the Vault" channel goes.
+        getSystemService(NotificationManager::class.java)?.deleteNotificationChannel("notices")
         // Starts Lite protection when accessibility is off but usage access and overlay are on.
         protectionStatus.refresh()
     }

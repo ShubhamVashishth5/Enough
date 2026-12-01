@@ -133,7 +133,7 @@ apps) or **home screen only**.
 | Approximate location and internet | Home's weather and air quality lines, off by default. See below. |
 | Expand status bar | Swipe down on home for notifications, when the accessibility service is off. |
 | Request delete packages | Uninstall from a long-press on an app. Android still asks you to confirm. |
-| Post notifications | The digest summary, the weekly report, and "an app went into the Vault". |
+| Post notifications | The digest summary and the weekly report. |
 | Do Not Disturb access | Turned on during focus sessions and put back afterwards. |
 | Calendar | The next event on the home screen, and calendar focus. |
 | NFC and camera | Pairing and checking a physical key (an NFC sticker or a printed QR code). |
