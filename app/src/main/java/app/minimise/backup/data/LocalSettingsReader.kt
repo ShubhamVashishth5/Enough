@@ -36,6 +36,7 @@ class LocalSettingsReader @Inject constructor(
         val kinds = appRepository.kinds.first()
         val limits = appRepository.openLimits()
         val breatheWaits = appRepository.breatheWaits()
+        val vaultWaits = appRepository.vaultWaits()
         val modes = modeRepository.all()
         val schedules = scheduleRepository.all()
         val keys = keyRepository.all()
@@ -43,9 +44,9 @@ class LocalSettingsReader @Inject constructor(
         val backup = Backup(
             exportedAtMillis = timeSource.now().toEpochMilli(),
             // A Tool app without a limit or a pause is how every app starts, so only real choices go in.
-            apps = (kinds.keys + limits.keys + breatheWaits.keys).sorted()
-                .map { Backup.App(it, kinds[it] ?: AppKind.TOOL, limits[it], breatheWaits[it]) }
-                .filter { it.kind != AppKind.TOOL || it.openLimit != null || it.breatheWaitSeconds != null },
+            apps = (kinds.keys + limits.keys + breatheWaits.keys + vaultWaits.keys).sorted()
+                .map { Backup.App(it, kinds[it] ?: AppKind.TOOL, limits[it], breatheWaits[it], vaultWaits[it]) }
+                .filter { it.kind != AppKind.TOOL || it.openLimit != null || it.breatheWaitSeconds != null || it.vaultWaitSeconds != null },
             budgetMinutes = settings.dailyBudget.inWholeMinutes.toInt(),
             dayStartMinute = settings.dayStart.hour * 60 + settings.dayStart.minute,
             waitStepsSeconds = settings.waitSteps.map { it.inWholeSeconds },

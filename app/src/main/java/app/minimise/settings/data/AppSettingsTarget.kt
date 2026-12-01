@@ -31,6 +31,8 @@ import app.minimise.settings.domain.SetAppKind
 import app.minimise.settings.domain.SetBudget
 import app.minimise.settings.domain.SetDayStart
 import app.minimise.settings.domain.SetWaitSteps
+import app.minimise.settings.domain.SetVaultWait
+import app.minimise.settings.domain.vaultWaitChangeDirection
 import app.minimise.modes.domain.waitStepsChangeDirection
 import app.minimise.settings.domain.dayStartChangeDirection
 import app.minimise.settings.domain.SetFeedBlocked
@@ -74,6 +76,7 @@ class AppSettingsTarget @Inject constructor(
         // Steps that aren't all positive (only a damaged backup could hold them) change nothing.
         is SetWaitSteps -> change.steps()?.let { waitStepsChangeDirection(from = settingsStore.current().waitSteps, to = it) }
         is SetOpenLimit -> openLimitChangeDirection(from = appRepository.openLimitOf(change.packageName), to = change.limit)
+        is SetVaultWait -> vaultWaitChangeDirection(from = appRepository.vaultWaitOf(change.packageName), to = change.seconds?.takeIf { it > 0 })
         is SetBreatheWait -> breatheWaitChangeDirection(
             from = appRepository.breatheWaitOf(change.packageName),
             to = change.seconds,
@@ -134,6 +137,7 @@ class AppSettingsTarget @Inject constructor(
         is SetWaitSteps -> change.steps()?.let { steps -> settingsStore.update { it.copy(waitSteps = steps) } } ?: Unit
         is SetOpenLimit -> appRepository.setOpenLimit(change.packageName, change.limit)
         is SetBreatheWait -> appRepository.setBreatheWait(change.packageName, change.seconds)
+        is SetVaultWait -> appRepository.setVaultWait(change.packageName, change.seconds?.takeIf { it > 0 })
         is SaveSchedule -> scheduleRepository.save(Schedule(change.id, change.name, change.window()))
         is RemoveSchedule -> scheduleRepository.delete(change.id)
         is SetFirstHourRule -> settingsStore.update { it.copy(firstHourRule = change.enabled) }

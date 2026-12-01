@@ -50,6 +50,7 @@ import app.minimise.core.ui.ScreenScaffold
 import app.minimise.core.ui.durationText
 import app.minimise.core.ui.waitText
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun AppsRoute(viewModel: AppsViewModel = hiltViewModel()) {
@@ -70,6 +71,9 @@ fun AppsRoute(viewModel: AppsViewModel = hiltViewModel()) {
         onAppInfo = viewModel::onAppInfo,
         onUninstall = viewModel::onUninstall,
         onActionsDismissed = viewModel::onActionsDismissed,
+        onEditVaultWait = viewModel::onEditVaultWait,
+        onVaultWaitChosen = viewModel::onVaultWaitChosen,
+        onVaultWaitDismissed = viewModel::onVaultWaitDismissed,
     )
 }
 
@@ -90,6 +94,9 @@ fun AppsScreen(
     onEditBreatheWait: (AppEntry) -> Unit = {},
     onBreatheWaitChosen: (Duration?) -> Unit = {},
     onBreatheWaitDismissed: () -> Unit = {},
+    onEditVaultWait: (AppEntry) -> Unit = {},
+    onVaultWaitChosen: (Duration?) -> Unit = {},
+    onVaultWaitDismissed: () -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     // Only apps of one kind, or every app when null.
@@ -155,6 +162,7 @@ fun AppsScreen(
                     onKindChosen = { onKindChosen(row.app, it) },
                     onEditLimit = { onEditLimit(row.app) },
                     onEditBreatheWait = { onEditBreatheWait(row.app) },
+                    onEditVaultWait = { onEditVaultWait(row.app) },
                     onLongPress = { onAppLongPressed(row.app) },
                     usualBreatheWait = state.usualBreatheWait,
                 )
@@ -181,11 +189,20 @@ fun AppsScreen(
     state.editingBreatheWait?.let { app ->
         BreatheWaitDialog(app = app, usualWait = state.usualBreatheWait, onChosen = onBreatheWaitChosen, onDismiss = onBreatheWaitDismissed)
     }
+    state.editingVaultWait?.let { app ->
+        VaultWaitDialog(app = app, onChosen = onVaultWaitChosen, onDismiss = onVaultWaitDismissed)
+    }
     if (state.addingWebsite) {
         AddWebsiteDialog(invalid = state.websiteInvalid, onEntered = onWebsiteEntered, onDismiss = onWebsiteDismissed)
     }
     state.actionsFor?.let { app ->
-        AppActionsDialog(label = app.label, onAppInfo = onAppInfo, onUninstall = onUninstall, onDismiss = onActionsDismissed)
+        AppActionsDialog(
+            label = app.label,
+            onAppInfo = onAppInfo,
+            onUninstall = onUninstall,
+            onDismiss = onActionsDismissed,
+            onVaultWait = { onEditVaultWait(app) }.takeIf { app.kind == AppKind.VAULT },
+        )
     }
 }
 
@@ -266,6 +283,7 @@ private fun AppKindRow(
     onKindChosen: (AppKind) -> Unit,
     onEditLimit: () -> Unit,
     onEditBreatheWait: () -> Unit = {},
+    onEditVaultWait: () -> Unit = {},
     kinds: List<AppKind> = APP_KINDS,
     onLongPress: (() -> Unit)? = null,
     usualBreatheWait: Duration = Defaults.WAIT_STEPS.first(),
@@ -316,6 +334,25 @@ private fun AppKindRow(
                 text = pending.limit
                     ?.let { stringResource(R.string.apps_pending_limit, it, durationText(pending.remaining)) }
                     ?: stringResource(R.string.apps_pending_limit_none, durationText(pending.remaining)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        // Set from the long-press menu; shown once there's one, so it can be changed here.
+        val vaultWait = app.vaultWait?.takeIf { app.kind == AppKind.VAULT && !isWebsite }
+        if (vaultWait != null) {
+            Text(
+                text = stringResource(R.string.apps_vault_wait, waitText(vaultWait)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.clickable(onClick = onEditVaultWait).padding(vertical = 6.dp),
+            )
+        }
+        row.pendingVaultWait?.let { pending ->
+            Text(
+                text = pending.seconds
+                    ?.let { stringResource(R.string.apps_pending_vault_wait, waitText(it.seconds), durationText(pending.remaining)) }
+                    ?: stringResource(R.string.apps_pending_vault_wait_none, durationText(pending.remaining)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

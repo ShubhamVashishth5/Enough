@@ -30,6 +30,7 @@ import app.minimise.settings.domain.SetFirstHourRule
 import app.minimise.settings.domain.SetBudget
 import app.minimise.settings.domain.SetDayStart
 import app.minimise.settings.domain.SetWaitSteps
+import app.minimise.settings.domain.SetVaultWait
 import app.minimise.settings.domain.SetOpenLimit
 import app.minimise.settings.domain.SettingsGuard
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -66,6 +67,9 @@ sealed interface PendingDescription {
 
     /** @property seconds null when the app goes back to the usual pause. */
     data class BreatheWaitChange(val appLabel: String, val seconds: Int?) : PendingDescription
+
+    /** @property seconds null when the app's shortest pause comes off. */
+    data class VaultWaitChange(val appLabel: String, val seconds: Int?) : PendingDescription
 
     data class ScheduleChange(val name: String, val removed: Boolean) : PendingDescription
 
@@ -150,6 +154,10 @@ class PendingChangesViewModel @Inject constructor(
                     is AddKey -> PendingDescription.KeyChange(change.label, removed = false)
                     is RemoveKey -> PendingDescription.KeyChange(names.keys[change.id].orEmpty(), removed = true)
                     is SetBreatheWait -> PendingDescription.BreatheWaitChange(
+                        appLabel = labels[change.packageName] ?: change.packageName,
+                        seconds = change.seconds,
+                    )
+                    is SetVaultWait -> PendingDescription.VaultWaitChange(
                         appLabel = labels[change.packageName] ?: change.packageName,
                         seconds = change.seconds,
                     )

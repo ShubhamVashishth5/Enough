@@ -67,7 +67,8 @@ rough location.
   box, and a shared daily budget. Answer *bored* or *habit* and it offers something from your Instead list
   first. A new day starts when you choose: 4 AM unless you change it. The wait has five steps, one per
   open through the day (10, 20, 40 and 60 seconds, then 2 minutes to start), and you set each one, from
-  5 seconds to 10 minutes, in Settings → Daily budget; every mode has its own five.
+  5 seconds to 10 minutes, in Settings → Daily budget; every mode has its own five. For one app that needs
+  more, long-press it in Settings → Apps to give it a pause it never goes below.
 - **Every list of apps has a search box.** Settings → Apps also shows just the Vault, Breathe, Tool or
   Hidden apps, with how many of each.
 - **Websites too.** A website in the Vault (instagram.com, youtube.com) gets the same pause, budget and

@@ -12,6 +12,7 @@ import app.minimise.settings.domain.SetAppKind
 import app.minimise.settings.domain.SetBudget
 import app.minimise.settings.domain.SetDayStart
 import app.minimise.settings.domain.SetWaitSteps
+import app.minimise.settings.domain.SetVaultWait
 import app.minimise.settings.domain.SetCalendarFocus
 import app.minimise.settings.domain.SetEarnIt
 import app.minimise.settings.domain.SetFeedBlocked
@@ -51,6 +52,7 @@ object BackupDiff {
             if (app.kind != (current?.kind ?: AppKind.TOOL)) add(SetAppKind(app.packageName, app.kind))
             if (app.openLimit != current?.openLimit) add(SetOpenLimit(app.packageName, app.openLimit))
             if (app.breatheWaitSeconds != current?.breatheWaitSeconds) add(SetBreatheWait(app.packageName, app.breatheWaitSeconds))
+            if (app.vaultWaitSeconds != current?.vaultWaitSeconds) add(SetVaultWait(app.packageName, app.vaultWaitSeconds))
         }
         if (incoming.budgetMinutes != here.budgetMinutes) add(SetBudget(incoming.budgetMinutes))
         incoming.dayStartMinute

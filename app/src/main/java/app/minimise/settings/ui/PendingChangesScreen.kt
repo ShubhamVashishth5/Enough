@@ -25,6 +25,8 @@ import app.minimise.core.ui.dateTimeText
 import app.minimise.core.ui.durationText
 import app.minimise.core.ui.timeText
 import app.minimise.core.ui.waitStepsText
+import app.minimise.core.ui.waitText
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Duration
 
 @Composable
@@ -101,6 +103,9 @@ private fun describe(description: PendingDescription): String = when (descriptio
     is PendingDescription.BreatheWaitChange -> description.seconds
         ?.let { stringResource(R.string.pending_breathe_wait, description.appLabel, it) }
         ?: stringResource(R.string.pending_breathe_wait_usual, description.appLabel)
+    is PendingDescription.VaultWaitChange -> description.seconds
+        ?.let { stringResource(R.string.pending_vault_wait, description.appLabel, waitText(it.seconds)) }
+        ?: stringResource(R.string.pending_vault_wait_none, description.appLabel)
     is PendingDescription.ScheduleChange ->
         stringResource(if (description.removed) R.string.pending_schedule_removed else R.string.pending_schedule_changed, description.name)
     is PendingDescription.FirstHourChange ->

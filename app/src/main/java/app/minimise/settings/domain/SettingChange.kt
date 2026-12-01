@@ -71,6 +71,16 @@ data class SetBreatheWait(val packageName: String, val seconds: Int?) : SettingC
     override val key: String get() = "breathe_wait:$packageName"
 }
 
+/**
+ * A Vault app's shortest pause in seconds, whatever step the day's opens have reached and whatever mode
+ * is on; null takes it off. A longer one is tightening.
+ */
+@Serializable
+@SerialName("set_vault_wait")
+data class SetVaultWait(val packageName: String, val seconds: Int?) : SettingChange {
+    override val key: String get() = "vault_wait:$packageName"
+}
+
 /** Adds (id 0) or edits a schedule. Times are minutes after midnight; days have Monday as bit 0. */
 @Serializable
 @SerialName("save_schedule")
@@ -184,6 +194,7 @@ val SettingChange.appPackage: String?
         is SetAppKind -> packageName
         is SetOpenLimit -> packageName
         is SetBreatheWait -> packageName
+        is SetVaultWait -> packageName
         else -> null
     }
 
@@ -236,6 +247,14 @@ fun breatheWaitChangeDirection(from: Int?, to: Int?, usualSeconds: Int): Directi
     val before = from ?: usualSeconds
     val after = to ?: usualSeconds
     return if (after >= before) Direction.TIGHTEN else Direction.LOOSEN
+}
+
+/** Adding a shortest Vault pause, or lengthening one, is tightening; shortening or removing one is loosening. */
+fun vaultWaitChangeDirection(from: Int?, to: Int?): Direction? = when {
+    to == from -> null
+    to == null -> Direction.LOOSEN
+    from == null || to > from -> Direction.TIGHTEN
+    else -> Direction.LOOSEN
 }
 
 /** Switching a rule on is tightening; off is loosening. */

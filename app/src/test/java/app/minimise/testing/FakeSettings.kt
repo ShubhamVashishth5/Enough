@@ -28,6 +28,8 @@ import app.minimise.settings.domain.SetOpenLimit
 import app.minimise.settings.domain.RemoveMode
 import app.minimise.settings.domain.SetBreatheWait
 import app.minimise.settings.domain.breatheWaitChangeDirection
+import app.minimise.settings.domain.SetVaultWait
+import app.minimise.settings.domain.vaultWaitChangeDirection
 import app.minimise.settings.domain.SettingChange
 import app.minimise.settings.domain.SettingsTarget
 import app.minimise.settings.domain.budgetChangeDirection
@@ -50,6 +52,7 @@ class FakeSettingsTarget : SettingsTarget {
     var waitSteps: List<Duration> = Defaults.WAIT_STEPS
     val openLimits = mutableMapOf<String, Int?>()
     val breatheWaits = mutableMapOf<String, Int?>()
+    val vaultWaits = mutableMapOf<String, Int?>()
     val schedules = mutableMapOf<Long, SaveSchedule>()
     var firstHour = false
     val keys = mutableMapOf<Long, AddKey>()
@@ -67,6 +70,7 @@ class FakeSettingsTarget : SettingsTarget {
         is SetWaitSteps -> waitStepsChangeDirection(waitSteps, change.seconds.map { it.seconds })
         is SetOpenLimit -> openLimitChangeDirection(openLimits[change.packageName], change.limit)
         is SetBreatheWait -> breatheWaitChangeDirection(breatheWaits[change.packageName], change.seconds, usualSeconds = 10)
+        is SetVaultWait -> vaultWaitChangeDirection(vaultWaits[change.packageName], change.seconds)
         is SaveSchedule -> schedules[change.id].let { old ->
             scheduleChangeDirection(old?.window(), old?.name, change.window(), change.name)
         }
@@ -92,6 +96,7 @@ class FakeSettingsTarget : SettingsTarget {
             is SetWaitSteps -> waitSteps = change.seconds.map { it.seconds }
             is SetOpenLimit -> openLimits[change.packageName] = change.limit
             is SetBreatheWait -> breatheWaits[change.packageName] = change.seconds
+            is SetVaultWait -> vaultWaits[change.packageName] = change.seconds
             is SaveSchedule -> schedules[change.id] = change
             is RemoveSchedule -> schedules.remove(change.id)
             is SetFirstHourRule -> firstHour = change.enabled
