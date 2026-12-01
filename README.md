@@ -78,7 +78,9 @@ rough location.
   title), and a notification digest three times a day.
 - **Commitment.** Lock every setting for 7, 30 or 90 days. Skip a 24-hour wait only with a code a friend
   keeps, by typing out a 300-character passage, or with an NFC sticker or printed QR code you leave in
-  another room. An uninstall guard and a clock that ignores the phone's date being changed.
+  another room. An uninstall guard and a clock that ignores the phone's date being changed. An app you
+  uninstall keeps its Vault, Breathe or Hidden place, open limit and pause for 24 hours, so uninstalling and
+  reinstalling it gets nothing back; after that they're forgotten, and installing it again starts fresh.
 - **Budgets that move.** Taper the budget by 5% a week down to a floor, get offered a smaller budget after
   three days over, or (off by default) earn minutes by finishing tasks and focus sessions.
 - **Stats that don't become a habit.** One weekly report (this week against last, top time sinks, when

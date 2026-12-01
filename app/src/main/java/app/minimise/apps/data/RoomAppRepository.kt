@@ -8,6 +8,7 @@ import app.minimise.core.db.AppDao
 import app.minimise.core.db.AppEntity
 import app.minimise.core.di.ApplicationScope
 import java.text.Collator
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -31,7 +32,7 @@ class RoomAppRepository @Inject constructor(
 
     override val apps: Flow<List<AppEntry>> = source.installed
         .onEach { installed ->
-            // New installs start as TOOL. Rows are never deleted, so a reinstall keeps its old kind.
+            // New installs start as TOOL. A reinstall keeps its old row unless UninstalledApps has forgotten it.
             dao.insertIfMissing(installed.map { AppEntity(it.packageName, AppKind.TOOL, homeSlot = null) })
         }
         .combine(dao.observeAll()) { installed, rows ->
@@ -97,6 +98,13 @@ class RoomAppRepository @Inject constructor(
         dao.insertIfMissing(listOf(AppEntity(packageName, AppKind.TOOL, homeSlot = null)))
         dao.setBreatheWait(packageName, seconds)
     }
+
+    override suspend fun remembered(): Map<String, Instant?> =
+        dao.all().filterNot { WebTarget.isWebTarget(it.packageName) }.associate { it.packageName to it.uninstalledAt }
+
+    override suspend fun setUninstalledAt(packageName: String, at: Instant?) = dao.setUninstalledAt(packageName, at)
+
+    override suspend fun forget(packageName: String) = dao.delete(packageName)
 
     override suspend fun setHomeSlot(packageName: String, slot: Int) = dao.assignSlot(packageName, slot)
 

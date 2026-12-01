@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import app.minimise.apps.domain.AppKind
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -34,6 +35,12 @@ interface AppDao {
 
     @Query("UPDATE apps SET breatheWaitSeconds = :seconds WHERE packageName = :packageName")
     suspend fun setBreatheWait(packageName: String, seconds: Int?)
+
+    @Query("UPDATE apps SET uninstalledAt = :at WHERE packageName = :packageName")
+    suspend fun setUninstalledAt(packageName: String, at: Instant?)
+
+    @Query("DELETE FROM apps WHERE packageName = :packageName")
+    suspend fun delete(packageName: String)
 
     @Query("UPDATE apps SET homeSlot = NULL WHERE homeSlot = :slot")
     suspend fun clearSlot(slot: Int)

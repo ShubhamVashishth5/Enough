@@ -86,6 +86,14 @@ class SettingsGuard @Inject constructor(
 
     suspend fun applyDue() = mutex.withLock { applyDueLocked() }
 
+    /**
+     * Drops what's waiting to change [packageName]'s own settings, for an app that's been forgotten
+     * after an uninstall. Applied later, a loosen could tighten the fresh app instead.
+     */
+    suspend fun dropPendingFor(packageName: String) = mutex.withLock {
+        store.all().filter { it.change.appPackage == packageName }.forEach { store.remove(it.id) }
+    }
+
     private suspend fun applyDueLocked() {
         val now = timeSource.now()
         val locked = lockedUntil() != null
