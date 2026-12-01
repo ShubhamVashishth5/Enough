@@ -53,6 +53,14 @@ class SettingChangeJsonTest {
     }
 
     @Test
+    fun `an app's own vault pause keeps its type name`() {
+        assertEquals(SetVaultWait("pkg.instagram", 120), roundTrip(SetVaultWait("pkg.instagram", 120)))
+        assertEquals(SetVaultWait("pkg.instagram", null), roundTrip(SetVaultWait("pkg.instagram", null)))
+        val json = Json.encodeToString(SettingChange.serializer(), SetVaultWait("a", 60))
+        assertEquals("set_vault_wait", Json.parseToJsonElement(json).jsonObject["type"]?.jsonPrimitive?.content)
+    }
+
+    @Test
     fun `json carries a stable type name`() {
         val json = Json.encodeToString(SettingChange.serializer(), SetBudget(30))
         assertEquals("set_budget", Json.parseToJsonElement(json).jsonObject["type"]?.jsonPrimitive?.content)

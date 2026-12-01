@@ -15,6 +15,7 @@ import app.minimise.core.ui.ticker
 import app.minimise.protection.ProtectionStatus
 import app.minimise.settings.domain.SetAppKind
 import app.minimise.settings.domain.SetBreatheWait
+import app.minimise.settings.domain.SetVaultWait
 import app.minimise.settings.domain.SetOpenLimit
 import app.minimise.settings.domain.SettingsGuard
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,6 +43,7 @@ data class AppsUiState(
     val websites: List<AppRow> = emptyList(),
     val editingLimit: AppEntry? = null,
     val editingBreatheWait: AppEntry? = null,
+    val editingVaultWait: AppEntry? = null,
     val addingWebsite: Boolean = false,
     val websiteInvalid: Boolean = false,
     /** Websites are read from the address bar, which only Full protection can see. */
@@ -56,12 +58,14 @@ data class AppsUiState(
  * @property pending a waiting loosen for this app: the kind it moves to and how long until it does.
  * @property pendingLimit a waiting raise or removal of its open limit.
  * @property pendingBreatheWait a waiting shorter Breathe pause.
+ * @property pendingVaultWait a waiting shorter (or no) shortest Vault pause.
  */
 data class AppRow(
     val app: AppEntry,
     val pending: PendingKind?,
     val pendingLimit: PendingLimit? = null,
     val pendingBreatheWait: PendingBreatheWait? = null,
+    val pendingVaultWait: PendingVaultWait? = null,
 )
 
 data class PendingKind(val kind: AppKind, val remaining: Duration)
@@ -71,6 +75,8 @@ data class PendingLimit(val limit: Int?, val remaining: Duration)
 
 /** @property seconds null when the app goes back to the usual pause. */
 data class PendingBreatheWait(val seconds: Int?, val remaining: Duration)
+
+data class PendingVaultWait(val seconds: Int?, val remaining: Duration)
 
 @HiltViewModel
 class AppsViewModel @Inject constructor(
@@ -83,6 +89,7 @@ class AppsViewModel @Inject constructor(
 ) : ViewModel() {
     private val editingLimit = MutableStateFlow<String?>(null)
     private val editingBreatheWait = MutableStateFlow<String?>(null)
+    private val editingVaultWait = MutableStateFlow<String?>(null)
     private val websiteDialog = MutableStateFlow<WebsiteDialog?>(null)
     private val actionsFor = MutableStateFlow<AppEntry?>(null)
 
@@ -95,7 +102,7 @@ class AppsViewModel @Inject constructor(
         Everything(apps, websites, actions, usualWait)
     }
 
-    private val editing = combine(editingLimit, editingBreatheWait) { limit, breathe -> Editing(limit, breathe) }
+    private val editing = combine(editingLimit, editingBreatheWait, editingVaultWait) { limit, breathe, vault -> Editing(limit, breathe, vault) }
 
     val uiState: StateFlow<AppsUiState> = combine(
         everything,
@@ -108,18 +115,22 @@ class AppsViewModel @Inject constructor(
         val byPackage = pending.mapNotNull { p -> (p.change as? SetAppKind)?.let { it.packageName to (it to p.applyAt) } }.toMap()
         val limits = pending.mapNotNull { p -> (p.change as? SetOpenLimit)?.let { it.packageName to (it to p.applyAt) } }.toMap()
         val breatheWaits = pending.mapNotNull { p -> (p.change as? SetBreatheWait)?.let { it.packageName to (it to p.applyAt) } }.toMap()
+        val vaultWaits = pending.mapNotNull { p -> (p.change as? SetVaultWait)?.let { it.packageName to (it to p.applyAt) } }.toMap()
         fun rowFor(app: AppEntry) = AppRow(
             app = app,
             pending = byPackage[app.packageName]?.let { (change, applyAt) -> PendingKind(change.kind, durationBetween(now, applyAt)) },
             pendingLimit = limits[app.packageName]?.let { (change, applyAt) -> PendingLimit(change.limit, durationBetween(now, applyAt)) },
             pendingBreatheWait = breatheWaits[app.packageName]
                 ?.let { (change, applyAt) -> PendingBreatheWait(change.seconds, durationBetween(now, applyAt)) },
+            pendingVaultWait = vaultWaits[app.packageName]
+                ?.let { (change, applyAt) -> PendingVaultWait(change.seconds, durationBetween(now, applyAt)) },
         )
         AppsUiState(
             rows = apps.map(::rowFor),
             websites = websites.map(::rowFor),
             editingLimit = editing.limit?.let { pkg -> apps.firstOrNull { it.packageName == pkg } },
             editingBreatheWait = editing.breatheWait?.let { pkg -> apps.firstOrNull { it.packageName == pkg } },
+            editingVaultWait = editing.vaultWait?.let { pkg -> apps.firstOrNull { it.packageName == pkg } },
             addingWebsite = dialog != null,
             websiteInvalid = dialog?.invalid == true,
             websitesCovered = protectionStatus.current().readsScreens,
@@ -164,6 +175,24 @@ class AppsViewModel @Inject constructor(
         viewModelScope.launch { settingsGuard.request(SetBreatheWait(packageName, seconds)) }
     }
 
+    /** From the long-press menu: a Vault app's own shortest pause. */
+    fun onEditVaultWait(app: AppEntry) {
+        actionsFor.value = null
+        editingVaultWait.value = app.packageName
+    }
+
+    fun onVaultWaitDismissed() {
+        editingVaultWait.value = null
+    }
+
+    /** A new or longer pause applies at once; a shorter one, or none, waits. */
+    fun onVaultWaitChosen(wait: Duration?) {
+        val packageName = editingVaultWait.value ?: return
+        editingVaultWait.value = null
+        val seconds = wait?.takeIf { it in Defaults.VAULT_WAITS }?.inWholeSeconds?.toInt()
+        viewModelScope.launch { settingsGuard.request(SetVaultWait(packageName, seconds)) }
+    }
+
     fun onAddWebsite() {
         websiteDialog.value = WebsiteDialog()
     }
@@ -206,8 +235,8 @@ class AppsViewModel @Inject constructor(
 
     private data class Everything(val apps: List<AppEntry>, val websites: List<AppEntry>, val actions: AppEntry?, val usualWait: Duration)
 
-    /** Package names of the apps whose open limit or Breathe pause is being set. */
-    private data class Editing(val limit: String?, val breatheWait: String?)
+    /** Package names of the apps whose open limit, Breathe pause or own Vault pause is being set. */
+    private data class Editing(val limit: String?, val breatheWait: String?, val vaultWait: String?)
 
     private companion object {
         val REFRESH = 15.seconds

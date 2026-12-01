@@ -47,6 +47,7 @@ class RoomAppRepository @Inject constructor(
                         homeSlot = row?.homeSlot,
                         openLimit = row?.openLimit,
                         breatheWait = row?.breatheWaitSeconds?.seconds,
+                        vaultWait = row?.vaultWaitSeconds?.seconds,
                     )
                 }
                 .sortedWith { a, b -> collator.compare(a.label, b.label) }
@@ -69,6 +70,7 @@ class RoomAppRepository @Inject constructor(
             homeSlot = row?.homeSlot,
             openLimit = row?.openLimit,
             breatheWait = row?.breatheWaitSeconds?.seconds,
+            vaultWait = row?.vaultWaitSeconds?.seconds,
         )
     }
 
@@ -97,6 +99,16 @@ class RoomAppRepository @Inject constructor(
     override suspend fun setBreatheWait(packageName: String, seconds: Int?) {
         dao.insertIfMissing(listOf(AppEntity(packageName, AppKind.TOOL, homeSlot = null)))
         dao.setBreatheWait(packageName, seconds)
+    }
+
+    override suspend fun vaultWaitOf(packageName: String): Int? = dao.get(packageName)?.vaultWaitSeconds
+
+    override suspend fun vaultWaits(): Map<String, Int> =
+        dao.all().mapNotNull { row -> row.vaultWaitSeconds?.let { row.packageName to it } }.toMap()
+
+    override suspend fun setVaultWait(packageName: String, seconds: Int?) {
+        dao.insertIfMissing(listOf(AppEntity(packageName, AppKind.TOOL, homeSlot = null)))
+        dao.setVaultWait(packageName, seconds)
     }
 
     override suspend fun remembered(): Map<String, Instant?> =

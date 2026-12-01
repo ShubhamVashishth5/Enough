@@ -222,7 +222,7 @@
 
     <!-- Apps (kinds) -->
     <string name="apps_title">Apps</string>
-    <string name="apps_explainer">Tool apps are always one search away. Breathe apps stay on home and in search, but every open starts with a short breathing pause: no time limit, and nothing taken from your budget. Vault apps leave home and search, open only when you type their full name, and share the daily budget. Hidden apps never show. Long-press an app\'s name to see its info or uninstall it. An uninstalled app keeps its place for 24 hours, so reinstalling it changes nothing; after that it\'s forgotten.</string>
+    <string name="apps_explainer">Tool apps are always one search away. Breathe apps stay on home and in search, but every open starts with a short breathing pause: no time limit, and nothing taken from your budget. Vault apps leave home and search, open only when you type their full name, and share the daily budget. Hidden apps never show. Long-press an app\'s name to see its info, uninstall it, or give a Vault app a pause of its own. An uninstalled app keeps its place for 24 hours, so reinstalling it changes nothing; after that it\'s forgotten.</string>
     <string name="app_kind_tool">Tool</string>
     <string name="app_kind_vault">Vault</string>
     <string name="app_kind_hidden">Hidden</string>
@@ -234,6 +234,7 @@
     <string name="apps_filter_empty">None yet.</string>
     <string name="app_actions_info">App info</string>
     <string name="app_actions_uninstall">Uninstall</string>
+    <string name="app_actions_vault_wait">Its own Vault pause</string>
     <string name="app_actions_close">Close</string>
     <string name="apps_pending_move">Moves to %1$s in %2$s</string>
     <string name="apps_open_limit">Open limit: %d a day</string>
@@ -251,6 +252,13 @@
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>
     </plurals>
+    <string name="apps_vault_wait">Pause: at least %s</string>
+    <string name="apps_pending_vault_wait">Pause changes to at least %1$s in %2$s</string>
+    <string name="apps_pending_vault_wait_none">Its own pause comes off in %s</string>
+    <string name="vault_wait_title">Vault pause for %s</string>
+    <string name="vault_wait_explainer">%s never pauses for less than this, whatever step the day\'s Vault opens have reached and whatever mode is on. A longer pause applies at once; a shorter one, or none, waits 24 hours.</string>
+    <string name="vault_wait_none">None: just the day\'s steps</string>
+    <string name="vault_wait_at_least">At least %s</string>
     <string name="apps_websites">Websites</string>
     <string name="apps_websites_explainer">A website in the Vault gets the same pause, budget and rules in Chrome, Firefox, Samsung Internet, Brave and other browsers, so switching to the browser isn\'t a way round. Adding one applies at once; taking one out waits 24 hours.</string>
     <string name="apps_add_website">Add a website</string>
@@ -514,6 +522,8 @@
     <string name="pending_mode_removed">Remove the %s mode</string>
     <string name="pending_breathe_wait">%1$s → %2$d s breathe pause</string>
     <string name="pending_breathe_wait_usual">%s → the usual breathe pause</string>
+    <string name="pending_vault_wait">%1$s → pauses at least %2$s</string>
+    <string name="pending_vault_wait_none">%s → pauses by the steps alone</string>
 
     <!-- Feed blocking -->
     <string name="settings_feeds">Feed blocking</string>

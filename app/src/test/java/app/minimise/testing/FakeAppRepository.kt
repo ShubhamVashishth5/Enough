@@ -46,6 +46,15 @@ class FakeAppRepository(initial: List<AppEntry> = emptyList()) : AppRepository {
         state.value = state.value.map { if (it.packageName == packageName) it.copy(breatheWait = seconds?.seconds) else it }
     }
 
+    override suspend fun vaultWaitOf(packageName: String): Int? = entry(packageName)?.vaultWait?.inWholeSeconds?.toInt()
+
+    override suspend fun vaultWaits(): Map<String, Int> =
+        state.value.mapNotNull { app -> app.vaultWait?.let { app.packageName to it.inWholeSeconds.toInt() } }.toMap()
+
+    override suspend fun setVaultWait(packageName: String, seconds: Int?) {
+        state.value = state.value.map { if (it.packageName == packageName) it.copy(vaultWait = seconds?.seconds) else it }
+    }
+
     override suspend fun remembered(): Map<String, Instant?> =
         state.value.filterNot { it.packageName.startsWith("web:") }.associate { it.packageName to uninstalledAt[it.packageName] }
 

@@ -36,6 +36,9 @@ interface AppDao {
     @Query("UPDATE apps SET breatheWaitSeconds = :seconds WHERE packageName = :packageName")
     suspend fun setBreatheWait(packageName: String, seconds: Int?)
 
+    @Query("UPDATE apps SET vaultWaitSeconds = :seconds WHERE packageName = :packageName")
+    suspend fun setVaultWait(packageName: String, seconds: Int?)
+
     @Query("UPDATE apps SET uninstalledAt = :at WHERE packageName = :packageName")
     suspend fun setUninstalledAt(packageName: String, at: Instant?)
 

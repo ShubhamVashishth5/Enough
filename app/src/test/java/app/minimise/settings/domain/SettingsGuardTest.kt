@@ -183,6 +183,17 @@ class SettingsGuardTest {
     }
 
     @Test
+    fun `a new or longer vault pause for one app is instant, a shorter one or none waits`() = runTest {
+        assertEquals(GuardResult.AppliedNow, guard.request(SetVaultWait("insta", 60)))
+        assertEquals(GuardResult.AppliedNow, guard.request(SetVaultWait("insta", 300)))
+        assertEquals(300, target.vaultWaits["insta"])
+        assertTrue(guard.request(SetVaultWait("insta", 30)) is GuardResult.Scheduled)
+        assertTrue(guard.request(SetVaultWait("insta", null)) is GuardResult.Scheduled)
+        assertEquals(300, target.vaultWaits["insta"])
+        assertEquals(null, vaultWaitChangeDirection(from = 60, to = 60))
+    }
+
+    @Test
     fun `adding or lowering an open limit is instant, raising or removing one waits`() = runTest {
         assertEquals(GuardResult.AppliedNow, guard.request(SetOpenLimit("wa", 15)))
         assertEquals(GuardResult.AppliedNow, guard.request(SetOpenLimit("wa", 10)))

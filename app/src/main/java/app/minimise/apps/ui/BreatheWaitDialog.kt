@@ -58,8 +58,9 @@ fun BreatheWaitDialog(app: AppEntry, usualWait: Duration, onChosen: (Duration?) 
     )
 }
 
+/** One choice of pause, as a radio row. Shared with [VaultWaitDialog]. */
 @Composable
-private fun WaitChoice(text: String, selected: Boolean, onClick: () -> Unit) {
+internal fun WaitChoice(text: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

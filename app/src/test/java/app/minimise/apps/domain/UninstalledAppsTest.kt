@@ -16,6 +16,7 @@ import java.time.Instant
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,7 +27,7 @@ import org.junit.Test
 class UninstalledAppsTest {
     private val clock = FakeTimeSource()
     private val events = FakeEventLog()
-    private val game = app("Game", AppKind.VAULT).copy(openLimit = 3)
+    private val game = app("Game", AppKind.VAULT).copy(openLimit = 3, vaultWait = 60.seconds)
     private val notes = app("Notes")
     private val apps = FakeAppRepository(listOf(game, notes))
     private val pending = FakePendingChangeStore()
@@ -67,6 +68,7 @@ class UninstalledAppsTest {
         install(game.packageName)
         assertEquals(AppKind.VAULT, apps.kindOf(game.packageName))
         assertEquals(3, apps.openLimitOf(game.packageName))
+        assertEquals(60, apps.vaultWaitOf(game.packageName))
         assertNull(apps.uninstalledAt[game.packageName])
 
         // Installed again, the clock has stopped for good.
@@ -91,6 +93,7 @@ class UninstalledAppsTest {
         assertFalse(game.packageName in apps.remembered())
         assertEquals(AppKind.TOOL, apps.kindOf(game.packageName))
         assertNull(apps.openLimitOf(game.packageName))
+        assertNull(apps.vaultWaitOf(game.packageName))
         // Its waiting loosen goes too, so it can't land on a fresh install; other apps' changes stay.
         assertEquals(listOf(notes.packageName), pending.all().map { (it.change as SetAppKind).packageName })
         assertEquals(AppKind.VAULT, apps.kindOf(notes.packageName))

@@ -54,7 +54,13 @@ data class Backup(
     val appearance: Appearance? = null,
 ) {
     @Serializable
-    data class App(val packageName: String, val kind: AppKind, val openLimit: Int? = null, val breatheWaitSeconds: Int? = null)
+    data class App(
+        val packageName: String,
+        val kind: AppKind,
+        val openLimit: Int? = null,
+        val breatheWaitSeconds: Int? = null,
+        val vaultWaitSeconds: Int? = null,
+    )
 
     /**
      * A shipped mode, matched by [preset] on import since ids differ between phones, or one of the

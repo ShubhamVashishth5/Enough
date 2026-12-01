@@ -9,6 +9,7 @@ import app.minimise.settings.domain.RemoveKey
 import app.minimise.settings.domain.RemoveMode
 import app.minimise.settings.domain.SetBreatheWait
 import app.minimise.settings.domain.SetWaitSteps
+import app.minimise.settings.domain.SetVaultWait
 import app.minimise.settings.domain.RemoveSchedule
 import app.minimise.settings.domain.SaveMode
 import app.minimise.settings.domain.SaveSchedule
@@ -149,6 +150,13 @@ class BackupDiffTest {
         val incoming = fresh.copy(apps = listOf(Backup.App("pkg.whatsapp", AppKind.BREATHE, breatheWaitSeconds = 30)))
         val here = fresh.copy(apps = listOf(Backup.App("pkg.whatsapp", AppKind.BREATHE)))
         assertEquals(listOf(SetBreatheWait("pkg.whatsapp", 30)), BackupDiff.changes(incoming, local(here), now))
+    }
+
+    @Test
+    fun `an app's own vault pause that differs becomes a change`() {
+        val incoming = fresh.copy(apps = listOf(Backup.App("pkg.instagram", AppKind.VAULT, vaultWaitSeconds = 120)))
+        val here = fresh.copy(apps = listOf(Backup.App("pkg.instagram", AppKind.VAULT)))
+        assertEquals(listOf(SetVaultWait("pkg.instagram", 120)), BackupDiff.changes(incoming, local(here), now))
     }
 
     @Test
