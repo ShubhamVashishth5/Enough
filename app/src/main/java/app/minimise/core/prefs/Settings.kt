@@ -16,6 +16,11 @@ data class Settings(
      * earlier start brings a fresh budget sooner.
      */
     val dayStart: LocalTime = Defaults.DAY_RESET,
+    /**
+     * The Vault pause outside any mode: one step per open already gone through today, the last one
+     * repeating. The first is also the usual pause for Breathe apps.
+     */
+    val waitSteps: List<Duration> = Defaults.WAIT_STEPS,
     /** First-run setup has been completed. */
     val onboardingDone: Boolean = false,
     /**

@@ -48,6 +48,7 @@ class LocalSettingsReader @Inject constructor(
                 .filter { it.kind != AppKind.TOOL || it.openLimit != null || it.breatheWaitSeconds != null },
             budgetMinutes = settings.dailyBudget.inWholeMinutes.toInt(),
             dayStartMinute = settings.dayStart.hour * 60 + settings.dayStart.minute,
+            waitStepsSeconds = settings.waitSteps.map { it.inWholeSeconds },
             taperFloorMinutes = settings.taperFloorMinutes,
             firstHourRule = settings.firstHourRule,
             earnIt = settings.earnIt,

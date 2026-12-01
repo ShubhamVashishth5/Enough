@@ -46,6 +46,7 @@ import app.minimise.core.ui.WindowFields
 import app.minimise.launcher.ui.Destination
 import app.minimise.modes.domain.Mode
 import app.minimise.modes.domain.ModeRepository
+import app.minimise.modes.domain.WaitSteps
 import app.minimise.settings.domain.RemoveMode
 import app.minimise.settings.domain.GuardResult
 import app.minimise.settings.domain.SaveMode
@@ -60,6 +61,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration
 
 /**
  * @property custom one of the user's own modes, which can be renamed ([nameText]) and removed.
@@ -72,6 +74,8 @@ data class ModeEditUiState(
     val nameTaken: Boolean = false,
     val removeScheduled: Boolean = false,
     val budgetText: String = "",
+    /** The Vault pause, always [WaitSteps.COUNT] steps. */
+    val waitSteps: List<Duration> = emptyList(),
     val schedule: WeeklyWindow? = null,
     /** Null keeps every app's usual kind. */
     val allowlist: Set<String>? = null,
@@ -99,6 +103,7 @@ class ModeEditViewModel @Inject constructor(
                 custom = mode.isCustom,
                 nameText = mode.name,
                 budgetText = mode.values.budget.inWholeMinutes.toString(),
+                waitSteps = WaitSteps.fill(mode.values.waitSteps),
                 schedule = mode.schedule,
                 allowlist = mode.values.allowlist,
                 apps = appRepository.apps.first().filter { it.kind != AppKind.HIDDEN },
@@ -110,6 +115,9 @@ class ModeEditViewModel @Inject constructor(
     fun onNameChange(text: String) = _uiState.update { it.copy(nameText = text.take(Mode.MAX_NAME_LENGTH), nameTaken = false, result = null) }
 
     fun onBudgetChange(text: String) = _uiState.update { it.copy(budgetText = text.filter(Char::isDigit).take(3), result = null) }
+
+    fun onWaitStep(index: Int, longer: Boolean) =
+        _uiState.update { it.copy(waitSteps = WaitSteps.step(it.waitSteps, index, longer), result = null) }
 
     fun onScheduleToggled() = _uiState.update { it.copy(schedule = if (it.schedule == null) DEFAULT_WINDOW else null, result = null) }
 
@@ -138,6 +146,7 @@ class ModeEditViewModel @Inject constructor(
                     id = modeId,
                     name = name,
                     budgetMinutes = budget,
+                    waitStepsSeconds = state.waitSteps.map { it.inWholeSeconds },
                     allowlist = state.allowlist?.sorted(),
                     scheduleDays = schedule?.daysMask() ?: 0,
                     scheduleStartMinute = schedule?.start?.minuteOfDay ?: 0,
@@ -202,6 +211,18 @@ fun ModeEditRoute(onSaved: () -> Unit, viewModel: ModeEditViewModel = hiltViewMo
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                Text(
+                    text = stringResource(R.string.wait_steps_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 16.dp),
+                )
+                Text(
+                    text = stringResource(R.string.mode_wait_steps_explainer),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+                WaitStepsFields(steps = state.waitSteps, onStep = viewModel::onWaitStep)
                 CheckRow(stringResource(R.string.mode_on_schedule), state.schedule != null, viewModel::onScheduleToggled)
                 state.schedule?.let { WindowFields(window = it, onChange = viewModel::onScheduleChange) }
                 CheckRow(stringResource(R.string.mode_only_apps), state.allowlist != null, viewModel::onAllowlistToggled)

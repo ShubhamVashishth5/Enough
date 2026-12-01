@@ -56,6 +56,6 @@ interface ActiveModeProvider {
 
     suspend fun values(): ModeValues
 
-    /** Values with no mode at all: the main budget and the standard wait steps. */
+    /** Values with no mode at all: the main budget and the main Vault pause steps. */
     suspend fun baseValues(): ModeValues
 }

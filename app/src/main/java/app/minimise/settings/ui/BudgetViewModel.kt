@@ -11,6 +11,8 @@ import app.minimise.settings.domain.SetBudget
 import app.minimise.settings.domain.SetDayStart
 import app.minimise.settings.domain.SetEarnIt
 import app.minimise.settings.domain.SetTaper
+import app.minimise.settings.domain.SetWaitSteps
+import app.minimise.modes.domain.WaitSteps
 import app.minimise.settings.domain.SettingsGuard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalTime
@@ -49,6 +51,13 @@ data class BudgetUiState(
     /** A waiting earlier start, and how long until it applies. */
     val dayStartPending: Pair<LocalTime, Duration>? = null,
     val dayStartResult: GuardResult? = null,
+    /** The Vault pause outside any mode now, as [WaitSteps.COUNT] steps. */
+    val waitSteps: List<Duration>? = null,
+    /** The steps the user is about to save; start at the current ones. */
+    val waitDraft: List<Duration>? = null,
+    /** A waiting shorter pause, and how long until it applies. */
+    val waitPending: Pair<List<Duration>, Duration>? = null,
+    val waitResult: GuardResult? = null,
 )
 
 @HiltViewModel
@@ -62,8 +71,10 @@ class BudgetViewModel @Inject constructor(
     private val lastResult = MutableStateFlow<GuardResult?>(null)
     private val dayStartDraft = MutableStateFlow<LocalTime?>(null)
     private val dayStartResult = MutableStateFlow<GuardResult?>(null)
-    private val drafts = combine(draft, taperDraft, dayStartDraft) { budget, floor, start -> Drafts(budget, floor, start) }
-    private val results = combine(lastResult, dayStartResult) { budget, start -> budget to start }
+    private val waitDraft = MutableStateFlow<List<Duration>?>(null)
+    private val waitResult = MutableStateFlow<GuardResult?>(null)
+    private val drafts = combine(draft, taperDraft, dayStartDraft, waitDraft) { budget, floor, start, waits -> Drafts(budget, floor, start, waits) }
+    private val results = combine(lastResult, dayStartResult, waitResult) { budget, start, waits -> Results(budget, start, waits) }
 
     val uiState: StateFlow<BudgetUiState> = combine(
         settingsStore.settings,
@@ -71,18 +82,20 @@ class BudgetViewModel @Inject constructor(
         drafts,
         results,
         ticker(15.seconds).onEach { settingsGuard.applyDue() },
-    ) { settings, pending, drafts, (result, startResult), _ ->
+    ) { settings, pending, drafts, results, _ ->
         val now = timeSource.now()
         val current = settings.dailyBudget.inWholeMinutes.toInt()
         val waiting = pending.firstOrNull { it.change is SetBudget }
         val taperWaiting = pending.firstOrNull { it.change is SetTaper }
         val startWaiting = pending.firstOrNull { it.change is SetDayStart }
+        val waitsWaiting = pending.firstOrNull { it.change is SetWaitSteps }
+        val waits = WaitSteps.fill(settings.waitSteps)
         BudgetUiState(
             currentMinutes = current,
             draftMinutes = drafts.budget ?: current,
             pendingMinutes = (waiting?.change as? SetBudget)?.minutes,
             pendingRemaining = waiting?.let { durationBetween(now, it.applyAt) },
-            lastResult = result,
+            lastResult = results.budget,
             taperFloor = settings.taperFloorMinutes,
             taperDraft = drafts.floor ?: settings.taperFloorMinutes ?: (current / 2).coerceAtLeast(0),
             taperPending = taperWaiting?.let { (it.change as SetTaper).floorMinutes to durationBetween(now, it.applyAt) },
@@ -91,7 +104,11 @@ class BudgetViewModel @Inject constructor(
             dayStart = settings.dayStart,
             dayStartDraft = drafts.dayStart ?: settings.dayStart,
             dayStartPending = startWaiting?.let { (it.change as SetDayStart).time to durationBetween(now, it.applyAt) },
-            dayStartResult = startResult,
+            dayStartResult = results.dayStart,
+            waitSteps = waits,
+            waitDraft = drafts.waits ?: waits,
+            waitPending = waitsWaiting?.let { (it.change as SetWaitSteps).seconds.map { s -> s.seconds } to durationBetween(now, it.applyAt) },
+            waitResult = results.waits,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BudgetUiState())
 
@@ -133,6 +150,18 @@ class BudgetViewModel @Inject constructor(
         viewModelScope.launch { dayStartResult.value = settingsGuard.request(SetDayStart.of(start)) }
     }
 
+    fun onWaitStep(index: Int, longer: Boolean) {
+        val base = uiState.value.waitDraft ?: return
+        waitDraft.value = WaitSteps.step(base, index, longer)
+        waitResult.value = null
+    }
+
+    /** Longer steps apply at once; a shorter one, even alongside longer ones, waits like any loosening. */
+    fun onWaitsSave() {
+        val steps = uiState.value.waitDraft ?: return
+        viewModelScope.launch { waitResult.value = settingsGuard.request(SetWaitSteps(steps.map { it.inWholeSeconds })) }
+    }
+
     /** On waits 24 hours (more minutes is loosening); off, or cancelling a waiting on, is at once. */
     fun onEarnItTapped() {
         val state = uiState.value
@@ -140,7 +169,9 @@ class BudgetViewModel @Inject constructor(
         viewModelScope.launch { settingsGuard.request(SetEarnIt(enable)) }
     }
 
-    private data class Drafts(val budget: Int?, val floor: Int?, val dayStart: LocalTime?)
+    private data class Drafts(val budget: Int?, val floor: Int?, val dayStart: LocalTime?, val waits: List<Duration>?)
+
+    private data class Results(val budget: GuardResult?, val dayStart: GuardResult?, val waits: GuardResult?)
 
     companion object {
         const val STEP_MINUTES = 5

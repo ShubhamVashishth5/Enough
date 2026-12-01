@@ -19,15 +19,21 @@ object Defaults {
     /** Shared daily allowance across all Vault apps. */
     val DAILY_BUDGET: Duration = 45.minutes
 
-    /** Pause length for the 1st, 2nd, 3rd... Vault open of the day. The last step repeats. */
+    /**
+     * Pause length for the 1st, 2nd, 3rd... Vault open of the day, until the user sets their own
+     * (Settings → Daily budget, and each mode). The last step repeats.
+     */
     val WAIT_STEPS: List<Duration> = listOf(10.seconds, 20.seconds, 40.seconds, 60.seconds, 120.seconds)
+
+    /** What each Vault pause step can be set to. Covers every step the shipped modes use. */
+    val VAULT_WAITS: List<Duration> = listOf(5, 10, 15, 20, 30, 40, 60, 90, 120, 180, 240, 300, 600).map { it.seconds }
 
     /** Rows of apps on the home screen. */
     const val HOME_SLOT_COUNT: Int = 6
 
     /**
-     * A Breathe app's own pause can be any of these. Without one it pauses for the first wait step
-     * (10 seconds outside any mode).
+     * A Breathe app's own pause can be any of these. Without one it pauses for the first Vault pause
+     * step (10 seconds outside any mode, until the user changes it).
      */
     val BREATHE_WAITS: List<Duration> = listOf(5, 10, 15, 20, 30, 45, 60, 90, 120).map { it.seconds }
 

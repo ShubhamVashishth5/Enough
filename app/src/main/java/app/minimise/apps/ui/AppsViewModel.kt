@@ -8,6 +8,7 @@ import app.minimise.apps.domain.AppKind
 import app.minimise.apps.domain.AppRepository
 import app.minimise.apps.domain.WebTarget
 import app.minimise.core.Defaults
+import app.minimise.core.prefs.SettingsStore
 import app.minimise.core.time.TimeSource
 import app.minimise.core.time.durationBetween
 import app.minimise.core.ui.ticker
@@ -24,6 +25,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -45,6 +48,8 @@ data class AppsUiState(
     val websitesCovered: Boolean = true,
     /** The app whose App info / Uninstall choice is open, after a long-press. */
     val actionsFor: AppEntry? = null,
+    /** A Breathe app's pause when it has none of its own: the first Vault pause step outside any mode. */
+    val usualBreatheWait: Duration = Defaults.WAIT_STEPS.first(),
 )
 
 /**
@@ -70,6 +75,7 @@ data class PendingBreatheWait(val seconds: Int?, val remaining: Duration)
 @HiltViewModel
 class AppsViewModel @Inject constructor(
     appRepository: AppRepository,
+    settingsStore: SettingsStore,
     private val settingsGuard: SettingsGuard,
     private val timeSource: TimeSource,
     private val protectionStatus: ProtectionStatus,
@@ -80,8 +86,13 @@ class AppsViewModel @Inject constructor(
     private val websiteDialog = MutableStateFlow<WebsiteDialog?>(null)
     private val actionsFor = MutableStateFlow<AppEntry?>(null)
 
-    private val everything = combine(appRepository.apps, appRepository.webTargets, actionsFor) { apps, websites, actions ->
-        Everything(apps, websites, actions)
+    private val everything = combine(
+        appRepository.apps,
+        appRepository.webTargets,
+        actionsFor,
+        settingsStore.settings.map { it.waitSteps.first() }.distinctUntilChanged(),
+    ) { apps, websites, actions, usualWait ->
+        Everything(apps, websites, actions, usualWait)
     }
 
     private val editing = combine(editingLimit, editingBreatheWait) { limit, breathe -> Editing(limit, breathe) }
@@ -92,7 +103,7 @@ class AppsViewModel @Inject constructor(
         editing,
         websiteDialog,
         ticker(REFRESH).onEach { settingsGuard.applyDue() },
-    ) { (apps, websites, actions), pending, editing, dialog, _ ->
+    ) { (apps, websites, actions, usualWait), pending, editing, dialog, _ ->
         val now = timeSource.now()
         val byPackage = pending.mapNotNull { p -> (p.change as? SetAppKind)?.let { it.packageName to (it to p.applyAt) } }.toMap()
         val limits = pending.mapNotNull { p -> (p.change as? SetOpenLimit)?.let { it.packageName to (it to p.applyAt) } }.toMap()
@@ -113,6 +124,7 @@ class AppsViewModel @Inject constructor(
             websiteInvalid = dialog?.invalid == true,
             websitesCovered = protectionStatus.current().readsScreens,
             actionsFor = actions,
+            usualBreatheWait = usualWait,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppsUiState())
 
@@ -192,7 +204,7 @@ class AppsViewModel @Inject constructor(
 
     private data class WebsiteDialog(val invalid: Boolean = false)
 
-    private data class Everything(val apps: List<AppEntry>, val websites: List<AppEntry>, val actions: AppEntry?)
+    private data class Everything(val apps: List<AppEntry>, val websites: List<AppEntry>, val actions: AppEntry?, val usualWait: Duration)
 
     /** Package names of the apps whose open limit or Breathe pause is being set. */
     private data class Editing(val limit: String?, val breatheWait: String?)

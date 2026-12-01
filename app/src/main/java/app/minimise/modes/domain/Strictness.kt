@@ -2,6 +2,7 @@ package app.minimise.modes.domain
 
 import app.minimise.core.time.WeeklyWindow
 import app.minimise.settings.domain.Direction
+import kotlin.time.Duration
 
 /** How one set of values compares with another. MIXED: stricter in one way, looser in another. */
 enum class Strictness { STRICTER, SAME, LOOSER, MIXED }
@@ -10,7 +11,7 @@ enum class Strictness { STRICTER, SAME, LOOSER, MIXED }
 fun compare(from: ModeValues, to: ModeValues): Strictness {
     val parts = listOf(
         compareBy(to.budget.compareTo(from.budget), lowerIsStricter = true),
-        compareWaits(from, to),
+        compareWaits(from.waitSteps, to.waitSteps),
         compareAllowlists(from.allowlist, to.allowlist),
     )
     return combine(parts)
@@ -57,11 +58,14 @@ private fun compareBy(order: Int, lowerIsStricter: Boolean): Strictness = when {
     else -> Strictness.LOOSER
 }
 
-private fun compareWaits(from: ModeValues, to: ModeValues): Strictness {
-    val length = maxOf(from.waitSteps.size, to.waitSteps.size)
+/** Pause steps, the last one repeating: longer at every step tightens; shorter at any step, even in part, waits. */
+fun waitStepsChangeDirection(from: List<Duration>, to: List<Duration>): Direction? = compareWaits(from, to).toDirection()
+
+private fun compareWaits(from: List<Duration>, to: List<Duration>): Strictness {
+    val length = maxOf(from.size, to.size)
     val parts = (0 until length).map { i ->
-        val a = from.waitSteps.getOrElse(i) { from.waitSteps.last() }
-        val b = to.waitSteps.getOrElse(i) { to.waitSteps.last() }
+        val a = from.getOrElse(i) { from.last() }
+        val b = to.getOrElse(i) { to.last() }
         compareBy(b.compareTo(a), lowerIsStricter = false)
     }
     return combine(parts)

@@ -11,6 +11,7 @@ import app.minimise.settings.domain.SaveSchedule
 import app.minimise.settings.domain.SetAppKind
 import app.minimise.settings.domain.SetBudget
 import app.minimise.settings.domain.SetDayStart
+import app.minimise.settings.domain.SetWaitSteps
 import app.minimise.settings.domain.SetCalendarFocus
 import app.minimise.settings.domain.SetEarnIt
 import app.minimise.settings.domain.SetFeedBlocked
@@ -55,6 +56,9 @@ object BackupDiff {
         incoming.dayStartMinute
             ?.takeIf { it in 0 until 24 * 60 && it != here.dayStartMinute }
             ?.let { add(SetDayStart(it)) }
+        incoming.waitStepsSeconds
+            ?.takeIf { it.isNotEmpty() && it.all { s -> s > 0 } && it != here.waitStepsSeconds }
+            ?.let { add(SetWaitSteps(it)) }
         if (incoming.taperFloorMinutes != here.taperFloorMinutes) add(SetTaper(incoming.taperFloorMinutes))
         if (incoming.firstHourRule != here.firstHourRule) add(SetFirstHourRule(incoming.firstHourRule))
         if (incoming.earnIt != here.earnIt) add(SetEarnIt(incoming.earnIt))

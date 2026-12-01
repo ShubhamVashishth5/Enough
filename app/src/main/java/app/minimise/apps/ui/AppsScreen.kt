@@ -48,6 +48,7 @@ import app.minimise.core.ui.AppFilterEmpty
 import app.minimise.core.ui.appFilterHeader
 import app.minimise.core.ui.ScreenScaffold
 import app.minimise.core.ui.durationText
+import app.minimise.core.ui.waitText
 import kotlin.time.Duration
 
 @Composable
@@ -155,6 +156,7 @@ fun AppsScreen(
                     onEditLimit = { onEditLimit(row.app) },
                     onEditBreatheWait = { onEditBreatheWait(row.app) },
                     onLongPress = { onAppLongPressed(row.app) },
+                    usualBreatheWait = state.usualBreatheWait,
                 )
             }
             if (narrowed && websites.isEmpty() && rows.isEmpty()) {
@@ -177,7 +179,7 @@ fun AppsScreen(
         OpenLimitDialog(app = app, onChosen = onLimitChosen, onDismiss = onLimitDismissed)
     }
     state.editingBreatheWait?.let { app ->
-        BreatheWaitDialog(app = app, onChosen = onBreatheWaitChosen, onDismiss = onBreatheWaitDismissed)
+        BreatheWaitDialog(app = app, usualWait = state.usualBreatheWait, onChosen = onBreatheWaitChosen, onDismiss = onBreatheWaitDismissed)
     }
     if (state.addingWebsite) {
         AddWebsiteDialog(invalid = state.websiteInvalid, onEntered = onWebsiteEntered, onDismiss = onWebsiteDismissed)
@@ -266,6 +268,7 @@ private fun AppKindRow(
     onEditBreatheWait: () -> Unit = {},
     kinds: List<AppKind> = APP_KINDS,
     onLongPress: (() -> Unit)? = null,
+    usualBreatheWait: Duration = Defaults.WAIT_STEPS.first(),
 ) {
     val app = row.app
     val isWebsite = WebTarget.isWebTarget(app.packageName)
@@ -320,7 +323,7 @@ private fun AppKindRow(
         if (app.kind == AppKind.BREATHE && !isWebsite) {
             Text(
                 text = app.breatheWait?.let { stringResource(R.string.apps_breathe_wait, it.inWholeSeconds) }
-                    ?: stringResource(R.string.apps_breathe_wait_usual, Defaults.WAIT_STEPS.first().inWholeSeconds),
+                    ?: stringResource(R.string.apps_breathe_wait_usual, waitText(usualBreatheWait)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.clickable(onClick = onEditBreatheWait).padding(vertical = 6.dp),

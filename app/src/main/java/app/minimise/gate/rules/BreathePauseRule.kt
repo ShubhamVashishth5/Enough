@@ -19,12 +19,13 @@ class BreathePauseRule @Inject constructor(
 ) : Rule {
     override val id: String = "breathe_pause"
 
-    override suspend fun evaluate(ctx: GateContext): Decision = evaluate(ctx, activeMode.values().waitSteps)
+    override suspend fun evaluate(ctx: GateContext): Decision =
+        evaluate(ctx, activeMode.values().waitSteps, activeMode.baseValues().waitSteps)
 
     companion object {
         /**
-         * A mode stricter than none ([baseSteps]) can lengthen an app's own wait, never shorten it: in
-         * Sleep, a 5-second app still waits the mode's minute.
+         * A mode whose first step is longer than outside any mode ([baseSteps]) can lengthen an app's own
+         * wait, never shorten it: in Sleep, a 5-second app still waits the mode's minute.
          */
         fun evaluate(ctx: GateContext, waitSteps: List<Duration>, baseSteps: List<Duration> = Defaults.WAIT_STEPS): Decision {
             if (ctx.app.kind != AppKind.BREATHE) return Decision.Allow
