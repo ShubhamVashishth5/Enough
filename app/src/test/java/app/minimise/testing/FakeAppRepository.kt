@@ -3,13 +3,16 @@ package app.minimise.testing
 import app.minimise.apps.domain.AppEntry
 import app.minimise.apps.domain.AppKind
 import app.minimise.apps.domain.AppRepository
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlin.time.Duration.Companion.seconds
 
+/** Every entry is a stored row; [uninstalledAt] notes the ones found uninstalled. */
 class FakeAppRepository(initial: List<AppEntry> = emptyList()) : AppRepository {
     val state = MutableStateFlow(initial)
+    val uninstalledAt = mutableMapOf<String, Instant>()
 
     override val apps: Flow<List<AppEntry>> = state
 
@@ -41,6 +44,18 @@ class FakeAppRepository(initial: List<AppEntry> = emptyList()) : AppRepository {
 
     override suspend fun setBreatheWait(packageName: String, seconds: Int?) {
         state.value = state.value.map { if (it.packageName == packageName) it.copy(breatheWait = seconds?.seconds) else it }
+    }
+
+    override suspend fun remembered(): Map<String, Instant?> =
+        state.value.filterNot { it.packageName.startsWith("web:") }.associate { it.packageName to uninstalledAt[it.packageName] }
+
+    override suspend fun setUninstalledAt(packageName: String, at: Instant?) {
+        if (at == null) uninstalledAt.remove(packageName) else uninstalledAt[packageName] = at
+    }
+
+    override suspend fun forget(packageName: String) {
+        state.value = state.value.filterNot { it.packageName == packageName }
+        uninstalledAt.remove(packageName)
     }
 
     override suspend fun setHomeSlot(packageName: String, slot: Int) {

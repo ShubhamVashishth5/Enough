@@ -507,7 +507,7 @@ Run this on the real phone after every step. It takes about 10 minutes and catch
 - [ ] Switch quickly between two Vault apps: no double pause screens, no loops.
 - [ ] Rotate the phone on the pause screen: the countdown doesn't reset.
 - [ ] Turn accessibility off: home shows a clear warning that links to the Permissions screen.
-- [ ] Uninstall and reinstall a Vault app: it's still in the Vault.
+- [ ] Uninstall and reinstall a Vault app: it's still in the Vault. Uninstall it again and reinstall after 24 hours (1 minute with the debug short wait on): it's a Tool app.
 - [ ] Use the debug time offset to cross 04:00: counters, waits and the Today prompt reset.
 
 On Xiaomi, Oppo, Vivo, Realme and Samsung phones, also turn on autostart for the app and set its battery use to Unrestricted. These brands stop background services more aggressively than stock Android.

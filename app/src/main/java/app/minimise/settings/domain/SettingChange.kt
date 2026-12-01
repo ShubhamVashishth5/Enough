@@ -168,6 +168,15 @@ data class SetCalendarFocus(val enabled: Boolean) : SettingChange {
     override val key: String get() = "calendar_focus"
 }
 
+/** The app a change to one app's own settings is about; null for every other change. */
+val SettingChange.appPackage: String?
+    get() = when (this) {
+        is SetAppKind -> packageName
+        is SetOpenLimit -> packageName
+        is SetBreatheWait -> packageName
+        else -> null
+    }
+
 /**
  * How strict each kind is. Vault apps get every rule and Breathe apps only the pause, so leaving the
  * Vault is always loosening, and so is going from Breathe to Tool or Hidden (no pause at all).

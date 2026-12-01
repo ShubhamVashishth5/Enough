@@ -1,5 +1,6 @@
 package app.minimise.apps.domain
 
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 
 interface AppRepository {
@@ -38,6 +39,18 @@ interface AppRepository {
 
     /** Writes the Breathe pause directly. Only SettingsGuard should call this. */
     suspend fun setBreatheWait(packageName: String, seconds: Int?)
+
+    /**
+     * Every app with a stored row, installed or not (websites aside), with when it was found
+     * uninstalled, or null while it's installed.
+     */
+    suspend fun remembered(): Map<String, Instant?>
+
+    /** Notes when [packageName] was found uninstalled, or null once it's back. Only UninstalledApps should call this. */
+    suspend fun setUninstalledAt(packageName: String, at: Instant?)
+
+    /** Drops everything stored for [packageName]: kind, home slot, open limit and pause. Only UninstalledApps should call this. */
+    suspend fun forget(packageName: String)
 
     /** Puts [packageName] in [slot], moving out whichever app was there. */
     suspend fun setHomeSlot(packageName: String, slot: Int)

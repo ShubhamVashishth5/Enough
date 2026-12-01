@@ -1,7 +1,7 @@
 package app.minimise
 
 import android.app.Application
-import app.minimise.apps.data.AutoVaultWatcher
+import app.minimise.apps.data.PackageWatcher
 import app.minimise.calendar.domain.CalendarFocusScheduler
 import app.minimise.core.di.ApplicationScope
 import app.minimise.core.prefs.SettingsStore
@@ -30,7 +30,7 @@ class MinimiseApp : Application() {
     @Inject lateinit var focusSessions: FocusSessions
     @Inject lateinit var digestScheduler: DigestScheduler
     @Inject lateinit var weeklyReportScheduler: WeeklyReportScheduler
-    @Inject lateinit var autoVaultWatcher: AutoVaultWatcher
+    @Inject lateinit var packageWatcher: PackageWatcher
     @Inject lateinit var taper: Taper
     @Inject lateinit var calendarFocusScheduler: CalendarFocusScheduler
     @Inject lateinit var protectionStatus: ProtectionStatus
@@ -52,7 +52,7 @@ class MinimiseApp : Application() {
         digestScheduler.scheduleNext()
         weeklyReportScheduler.scheduleNext()
         appScope.launch { calendarFocusScheduler.scheduleNext() }
-        autoVaultWatcher.start()
+        packageWatcher.start()
         // Starts Lite protection when accessibility is off but usage access and overlay are on.
         protectionStatus.refresh()
     }

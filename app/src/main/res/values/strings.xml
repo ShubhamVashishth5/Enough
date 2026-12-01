@@ -210,7 +210,7 @@
 
     <!-- Apps (kinds) -->
     <string name="apps_title">Apps</string>
-    <string name="apps_explainer">Tool apps are always one search away. Breathe apps stay on home and in search, but every open starts with a short breathing pause: no time limit, and nothing taken from your budget. Vault apps leave home and search, open only when you type their full name, and share the daily budget. Hidden apps never show. Long-press an app\'s name to see its info or uninstall it.</string>
+    <string name="apps_explainer">Tool apps are always one search away. Breathe apps stay on home and in search, but every open starts with a short breathing pause: no time limit, and nothing taken from your budget. Vault apps leave home and search, open only when you type their full name, and share the daily budget. Hidden apps never show. Long-press an app\'s name to see its info or uninstall it. An uninstalled app keeps its place for 24 hours, so reinstalling it changes nothing; after that it\'s forgotten.</string>
     <string name="app_kind_tool">Tool</string>
     <string name="app_kind_vault">Vault</string>
     <string name="app_kind_hidden">Hidden</string>
