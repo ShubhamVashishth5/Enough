@@ -29,6 +29,7 @@ import app.minimise.settings.domain.SetCalendarFocus
 import app.minimise.settings.domain.SetFirstHourRule
 import app.minimise.settings.domain.SetBudget
 import app.minimise.settings.domain.SetDayStart
+import app.minimise.settings.domain.SetWaitSteps
 import app.minimise.settings.domain.SetOpenLimit
 import app.minimise.settings.domain.SettingsGuard
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -57,6 +58,8 @@ sealed interface PendingDescription {
     data class BudgetChange(val minutes: Int) : PendingDescription
 
     data class DayStartChange(val time: LocalTime) : PendingDescription
+
+    data class WaitStepsChange(val steps: List<Duration>) : PendingDescription
 
     /** @property limit null when the limit is being removed. */
     data class OpenLimitChange(val appLabel: String, val limit: Int?) : PendingDescription
@@ -136,6 +139,7 @@ class PendingChangesViewModel @Inject constructor(
                     )
                     is SetBudget -> PendingDescription.BudgetChange(change.minutes)
                     is SetDayStart -> PendingDescription.DayStartChange(change.time)
+                    is SetWaitSteps -> PendingDescription.WaitStepsChange(change.seconds.map { it.seconds })
                     is SetOpenLimit -> PendingDescription.OpenLimitChange(
                         appLabel = labels[change.packageName] ?: change.packageName,
                         limit = change.limit,

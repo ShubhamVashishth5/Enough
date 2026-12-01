@@ -142,7 +142,7 @@
 
     <!-- Budget -->
     <string name="settings_budget">Daily budget</string>
-    <string name="settings_budget_summary">%1$d min a day across all Vault apps. A new day starts at %2$s.</string>
+    <string name="settings_budget_summary">%1$d min a day across all Vault apps, and the pause before each open. A new day starts at %2$s.</string>
     <string name="budget_title">Daily budget</string>
     <string name="budget_explainer">One allowance shared by every Vault app, so hopping from one to another doesn\'t dodge it. A smaller budget applies at once; a bigger one waits 24 hours.</string>
     <string name="budget_current">Now: %d min a day</string>
@@ -157,6 +157,21 @@
     <string name="day_start_scheduled">Saved. An earlier start applies in 24 hours; see Pending changes.</string>
     <string name="a11y_day_start_earlier">An hour earlier</string>
     <string name="a11y_day_start_later">An hour later</string>
+    <string name="wait_steps_title">Vault pause</string>
+    <string name="wait_steps_explainer">How long a Vault app pauses before it opens. The day\'s first Vault open waits the first step, the next one the second, and so on; the last step repeats. The first step is also the usual pause for Breathe apps. A longer pause applies at once; a shorter one waits 24 hours. Modes have their own.</string>
+    <string name="wait_steps_current">Now: %s</string>
+    <string name="wait_steps_pending">Changing to %1$s in %2$s</string>
+    <string name="wait_steps_scheduled">Saved. A shorter pause applies in 24 hours; see Pending changes.</string>
+    <string name="mode_wait_steps_explainer">How long a Vault app pauses while this mode is on: the day\'s first Vault open waits the first step, the next one the second, and so on; the last step repeats.</string>
+    <string-array name="wait_step_labels">
+        <item>1st open</item>
+        <item>2nd</item>
+        <item>3rd</item>
+        <item>4th</item>
+        <item>5th and later</item>
+    </string-array>
+    <string name="a11y_wait_shorter">%s: shorter pause</string>
+    <string name="a11y_wait_longer">%s: longer pause</string>
 
     <!-- Today -->
     <string name="today_title">Today</string>
@@ -226,12 +241,12 @@
     <string name="apps_pending_limit">Limit changes to %1$d a day in %2$s</string>
     <string name="apps_pending_limit_none">Limit comes off in %s</string>
     <string name="apps_breathe_wait">Breathe pause: %d s</string>
-    <string name="apps_breathe_wait_usual">Breathe pause: the usual (%d s)</string>
+    <string name="apps_breathe_wait_usual">Breathe pause: the usual (%s)</string>
     <string name="apps_pending_breathe_wait">Pause changes to %1$d s in %2$s</string>
     <string name="apps_pending_breathe_wait_usual">Pause goes back to the usual in %s</string>
     <string name="breathe_wait_title">Breathe pause for %s</string>
     <string name="breathe_wait_explainer">How long it pauses before it opens. A longer pause applies at once; a shorter one waits 24 hours. A mode stricter than none can make it longer, never shorter.</string>
-    <string name="breathe_wait_usual">The usual (%d s)</string>
+    <string name="breathe_wait_usual">The usual (%s)</string>
     <plurals name="breathe_wait_seconds">
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>
@@ -480,6 +495,7 @@
     <string name="pending_app_kind">%1$s → %2$s</string>
     <string name="pending_budget">Daily budget → %d min</string>
     <string name="pending_day_start">New day → starts at %s</string>
+    <string name="pending_wait_steps">Vault pause → %s</string>
     <plurals name="pending_open_limit">
         <item quantity="one">%1$s → %2$d open a day</item>
         <item quantity="other">%1$s → %2$d opens a day</item>
@@ -982,6 +998,8 @@
     <string name="duration_hours">%d h</string>
     <string name="duration_minutes">%d min</string>
     <string name="duration_under_a_minute">under a minute</string>
+    <string name="wait_seconds">%d s</string>
+    <string name="wait_minutes_seconds">%1$d min %2$d s</string>
     <plurals name="duration_hours_spoken">
         <item quantity="one">%d hour</item>
         <item quantity="other">%d hours</item>

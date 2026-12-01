@@ -8,6 +8,7 @@ import app.minimise.settings.domain.LoosenDelay
 import app.minimise.settings.domain.RemoveKey
 import app.minimise.settings.domain.RemoveMode
 import app.minimise.settings.domain.SetBreatheWait
+import app.minimise.settings.domain.SetWaitSteps
 import app.minimise.settings.domain.RemoveSchedule
 import app.minimise.settings.domain.SaveMode
 import app.minimise.settings.domain.SaveSchedule
@@ -73,6 +74,16 @@ class BackupDiffTest {
         assertEquals(emptyList<Any>(), BackupDiff.changes(fresh.copy(dayStartMinute = 240), local(here), now))
         assertEquals(emptyList<Any>(), BackupDiff.changes(fresh.copy(dayStartMinute = null), local(here), now))
         assertEquals(emptyList<Any>(), BackupDiff.changes(fresh.copy(dayStartMinute = 24 * 60), local(here), now))
+    }
+
+    @Test
+    fun `vault pause steps that differ become a change, and a file without them leaves this phone's alone`() {
+        val here = fresh.copy(waitStepsSeconds = listOf(10, 20, 40, 60, 120))
+        val longer = listOf<Long>(30, 60, 90, 120, 300)
+        assertEquals(listOf(SetWaitSteps(longer)), BackupDiff.changes(fresh.copy(waitStepsSeconds = longer), local(here), now))
+        assertEquals(emptyList<Any>(), BackupDiff.changes(fresh.copy(waitStepsSeconds = listOf(10, 20, 40, 60, 120)), local(here), now))
+        assertEquals(emptyList<Any>(), BackupDiff.changes(fresh.copy(waitStepsSeconds = null), local(here), now))
+        assertEquals(emptyList<Any>(), BackupDiff.changes(fresh.copy(waitStepsSeconds = listOf(0, 10)), local(here), now))
     }
 
     @Test

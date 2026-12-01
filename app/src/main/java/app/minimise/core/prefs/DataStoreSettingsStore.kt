@@ -48,6 +48,8 @@ class DataStoreSettingsStore @Inject constructor(
             dailyBudget = this[Keys.DAILY_BUDGET_SECONDS]?.seconds ?: defaults.dailyBudget,
             dayStart = this[Keys.DAY_START_MINUTE]?.takeIf { it in 0 until MINUTES_PER_DAY }
                 ?.let { LocalTime.of((it / 60).toInt(), (it % 60).toInt()) } ?: defaults.dayStart,
+            waitSteps = this[Keys.WAIT_STEPS_SECONDS]?.split(',')?.mapNotNull { it.toLongOrNull()?.takeIf { s -> s > 0 }?.seconds }
+                ?.takeIf { it.isNotEmpty() } ?: defaults.waitSteps,
             onboardingDone = this[Keys.ONBOARDING_DONE] ?: defaults.onboardingDone,
             onboardingStep = this[Keys.ONBOARDING_STEP],
             homeSlotsChosen = this[Keys.HOME_SLOTS_CHOSEN] ?: defaults.homeSlotsChosen,
@@ -100,6 +102,7 @@ class DataStoreSettingsStore @Inject constructor(
     private fun MutablePreferences.write(settings: Settings) {
         this[Keys.DAILY_BUDGET_SECONDS] = settings.dailyBudget.inWholeSeconds
         this[Keys.DAY_START_MINUTE] = (settings.dayStart.hour * 60 + settings.dayStart.minute).toLong()
+        this[Keys.WAIT_STEPS_SECONDS] = settings.waitSteps.joinToString(",") { it.inWholeSeconds.toString() }
         this[Keys.ONBOARDING_DONE] = settings.onboardingDone
         settings.onboardingStep?.let { this[Keys.ONBOARDING_STEP] = it } ?: remove(Keys.ONBOARDING_STEP)
         this[Keys.HOME_SLOTS_CHOSEN] = settings.homeSlotsChosen
@@ -149,6 +152,7 @@ class DataStoreSettingsStore @Inject constructor(
 
     private object Keys {
         val DAILY_BUDGET_SECONDS = longPreferencesKey("daily_budget_seconds")
+        val WAIT_STEPS_SECONDS = stringPreferencesKey("wait_steps_seconds")
         val DAY_START_MINUTE = longPreferencesKey("day_start_minute")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         val ONBOARDING_STEP = stringPreferencesKey("onboarding_step")

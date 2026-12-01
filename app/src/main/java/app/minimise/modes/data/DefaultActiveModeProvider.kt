@@ -1,6 +1,5 @@
 package app.minimise.modes.data
 
-import app.minimise.core.Defaults
 import app.minimise.core.prefs.SettingsStore
 import app.minimise.core.prefs.current
 import app.minimise.core.time.TimeSource
@@ -25,5 +24,5 @@ class DefaultActiveModeProvider @Inject constructor(
     override suspend fun values(): ModeValues = active()?.values ?: baseValues()
 
     override suspend fun baseValues(): ModeValues =
-        ModeValues(budget = settingsStore.current().dailyBudget, waitSteps = Defaults.WAIT_STEPS, allowlist = null)
+        settingsStore.current().let { ModeValues(budget = it.dailyBudget, waitSteps = it.waitSteps, allowlist = null) }
 }

@@ -22,11 +22,12 @@ import androidx.compose.ui.unit.dp
 import app.minimise.R
 import app.minimise.apps.domain.AppEntry
 import app.minimise.core.Defaults
+import app.minimise.core.ui.waitText
 import kotlin.time.Duration
 
 /** Picks how long one Breathe app pauses: the usual wait, or one of [Defaults.BREATHE_WAITS]. */
 @Composable
-fun BreatheWaitDialog(app: AppEntry, onChosen: (Duration?) -> Unit, onDismiss: () -> Unit) {
+fun BreatheWaitDialog(app: AppEntry, usualWait: Duration, onChosen: (Duration?) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.breathe_wait_title, app.label)) },
@@ -39,7 +40,7 @@ fun BreatheWaitDialog(app: AppEntry, onChosen: (Duration?) -> Unit, onDismiss: (
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
                 WaitChoice(
-                    text = stringResource(R.string.breathe_wait_usual, Defaults.WAIT_STEPS.first().inWholeSeconds),
+                    text = stringResource(R.string.breathe_wait_usual, waitText(usualWait)),
                     selected = app.breatheWait == null,
                     onClick = { onChosen(null) },
                 )

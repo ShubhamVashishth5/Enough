@@ -24,6 +24,8 @@ import app.minimise.R
 import app.minimise.core.ui.ScreenScaffold
 import app.minimise.core.ui.durationText
 import app.minimise.core.ui.timeText
+import app.minimise.core.ui.waitStepsText
+import app.minimise.modes.ui.WaitStepsFields
 import app.minimise.settings.domain.GuardResult
 
 @Composable
@@ -39,6 +41,8 @@ fun BudgetRoute(viewModel: BudgetViewModel = hiltViewModel()) {
         onEarnItTapped = viewModel::onEarnItTapped,
         onDayStartStep = viewModel::onDayStartStep,
         onDayStartSave = viewModel::onDayStartSave,
+        onWaitStep = viewModel::onWaitStep,
+        onWaitsSave = viewModel::onWaitsSave,
     )
 }
 
@@ -53,6 +57,8 @@ fun BudgetScreen(
     onEarnItTapped: () -> Unit = {},
     onDayStartStep: (Int) -> Unit = {},
     onDayStartSave: () -> Unit = {},
+    onWaitStep: (Int, Boolean) -> Unit = { _, _ -> },
+    onWaitsSave: () -> Unit = {},
 ) {
     ScreenScaffold(title = stringResource(R.string.budget_title), modifier = Modifier.verticalScroll(rememberScrollState())) {
         val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -91,6 +97,7 @@ fun BudgetScreen(
             is GuardResult.Refused -> Text(stringResource(R.string.lock_refused_short), style = MaterialTheme.typography.bodyLarge)
             null -> Unit
         }
+        VaultPause(state, onWaitStep, onWaitsSave)
         DayStart(state, onDayStartStep, onDayStartSave)
         Taper(state, onTaperStep, onTaperSave, onTaperStop)
         SettingsRow(
@@ -103,6 +110,37 @@ fun BudgetScreen(
             onClick = onEarnItTapped,
             modifier = Modifier.padding(top = 16.dp),
         )
+    }
+}
+
+/** The Vault pause outside any mode: five steps, set one by one. */
+@Composable
+private fun VaultPause(state: BudgetUiState, onStep: (Int, Boolean) -> Unit, onSave: () -> Unit) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val draft = state.waitDraft ?: return
+    Text(
+        text = stringResource(R.string.wait_steps_title),
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.padding(top = 32.dp),
+    )
+    Text(text = stringResource(R.string.wait_steps_explainer), style = MaterialTheme.typography.bodyMedium, color = muted)
+    WaitStepsFields(steps = draft, onStep = onStep, modifier = Modifier.padding(vertical = 12.dp))
+    state.waitSteps?.let {
+        Text(text = stringResource(R.string.wait_steps_current, waitStepsText(it)), style = MaterialTheme.typography.bodyMedium, color = muted)
+    }
+    state.waitPending?.let { (steps, left) ->
+        Text(text = stringResource(R.string.wait_steps_pending, waitStepsText(steps), durationText(left)), style = MaterialTheme.typography.bodyMedium)
+    }
+    OutlinedButton(
+        onClick = onSave,
+        enabled = draft != state.waitSteps || state.waitPending != null,
+        modifier = Modifier.padding(top = 12.dp),
+    ) { Text(stringResource(R.string.budget_save)) }
+    when (state.waitResult) {
+        GuardResult.AppliedNow -> Text(stringResource(R.string.budget_applied), style = MaterialTheme.typography.bodyLarge)
+        is GuardResult.Scheduled -> Text(stringResource(R.string.wait_steps_scheduled), style = MaterialTheme.typography.bodyLarge)
+        is GuardResult.Refused -> Text(stringResource(R.string.lock_refused_short), style = MaterialTheme.typography.bodyLarge)
+        null -> Unit
     }
 }
 

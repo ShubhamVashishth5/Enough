@@ -73,7 +73,7 @@ Every distracting open costs a pause, a stated reason and a time box, and the co
 | Feature | How it works |
 | --- | --- |
 | Pause screen | Opening a Vault app shows a 10-second breathing screen, then "What are you here for?" with choices: reply to someone, look one thing up, bored, habit. Picking bored or habit offers an alternative first (Features 4) |
-| Escalating wait | Each open today adds to the wait: 10s, 20s, 40s, 60s, capped at a few minutes. Resets at 4:00 |
+| Escalating wait | Each open today adds to the wait: 10s, 20s, 40s, 60s, capped at a few minutes. Resets at 4:00. The five steps can be set one by one, outside any mode and in each mode |
 | Time box | After the pause you choose 2, 5 or 10 minutes. When time is up a full-screen "Time's up" sends you home. Extending means a new pause at the next wait level |
 | Shared daily budget | One budget across all Vault apps (say 45 min), not a limit per app, so you can't hop from Instagram to YouTube to dodge it |
 | Taper | The budget shrinks by 5% a week until it hits a floor you set. You cut gradually instead of all at once |

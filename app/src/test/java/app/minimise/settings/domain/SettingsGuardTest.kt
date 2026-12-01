@@ -12,6 +12,7 @@ import java.time.LocalTime
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -50,6 +51,19 @@ class SettingsGuardTest {
         assertEquals(AppKind.VAULT, target.kinds["insta"])
         assertEquals(1, store.all().size)
         assertTrue(eventLog.events.value.isEmpty())
+    }
+
+    @Test
+    fun `a longer vault pause applies at once, and a shorter step anywhere waits 24 hours`() = runTest {
+        assertEquals(GuardResult.AppliedNow, guard.request(SetWaitSteps(listOf(20, 40, 60, 120, 300))))
+        assertEquals(listOf(20, 40, 60, 120, 300).map { it.seconds }, target.waitSteps)
+
+        val result = guard.request(SetWaitSteps(listOf(5, 60, 120, 180, 600)))
+        assertEquals(GuardResult.Scheduled(clock.now + 24.hours), result)
+        assertEquals(listOf(20, 40, 60, 120, 300).map { it.seconds }, target.waitSteps)
+        clock.advance(24.hours)
+        guard.applyDue()
+        assertEquals(listOf(5, 60, 120, 180, 600).map { it.seconds }, target.waitSteps)
     }
 
     @Test

@@ -30,6 +30,8 @@ import app.minimise.settings.domain.SaveSchedule
 import app.minimise.settings.domain.SetAppKind
 import app.minimise.settings.domain.SetBudget
 import app.minimise.settings.domain.SetDayStart
+import app.minimise.settings.domain.SetWaitSteps
+import app.minimise.modes.domain.waitStepsChangeDirection
 import app.minimise.settings.domain.dayStartChangeDirection
 import app.minimise.settings.domain.SetFeedBlocked
 import app.minimise.settings.domain.StartLock
@@ -69,11 +71,13 @@ class AppSettingsTarget @Inject constructor(
             toMinutes = change.minutes,
         )
         is SetDayStart -> dayStartChangeDirection(from = settingsStore.current().dayStart, to = change.time)
+        // Steps that aren't all positive (only a damaged backup could hold them) change nothing.
+        is SetWaitSteps -> change.steps()?.let { waitStepsChangeDirection(from = settingsStore.current().waitSteps, to = it) }
         is SetOpenLimit -> openLimitChangeDirection(from = appRepository.openLimitOf(change.packageName), to = change.limit)
         is SetBreatheWait -> breatheWaitChangeDirection(
             from = appRepository.breatheWaitOf(change.packageName),
             to = change.seconds,
-            usualSeconds = Defaults.WAIT_STEPS.first().inWholeSeconds.toInt(),
+            usualSeconds = settingsStore.current().waitSteps.first().inWholeSeconds.toInt(),
         )
         is SaveSchedule -> {
             val old = scheduleRepository.get(change.id)
@@ -127,6 +131,7 @@ class AppSettingsTarget @Inject constructor(
         is SetAppKind -> appRepository.setKind(change.packageName, change.kind)
         is SetBudget -> settingsStore.update { it.copy(dailyBudget = change.minutes.minutes) }
         is SetDayStart -> settingsStore.update { it.copy(dayStart = change.time) }
+        is SetWaitSteps -> change.steps()?.let { steps -> settingsStore.update { it.copy(waitSteps = steps) } } ?: Unit
         is SetOpenLimit -> appRepository.setOpenLimit(change.packageName, change.limit)
         is SetBreatheWait -> appRepository.setBreatheWait(change.packageName, change.seconds)
         is SaveSchedule -> scheduleRepository.save(Schedule(change.id, change.name, change.window()))
@@ -195,6 +200,8 @@ class AppSettingsTarget @Inject constructor(
         if (scheduleDays == 0) null else WeeklyWindow.fromStored(scheduleDays, scheduleStartMinute, scheduleEndMinute)
 
     private fun SaveSchedule.window() = WeeklyWindow.fromStored(days, startMinute, endMinute)
+
+    private fun SetWaitSteps.steps() = seconds.takeIf { it.isNotEmpty() && it.all { s -> s > 0 } }?.map { it.seconds }
 
     private companion object {
         /** [SaveMode] with this id adds a mode. */

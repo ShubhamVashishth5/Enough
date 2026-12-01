@@ -47,6 +47,16 @@ data class SetDayStart(val minute: Int) : SettingChange {
     }
 }
 
+/**
+ * The Vault pause outside any mode, in seconds: a step per open already gone through today, the last one
+ * repeating. A longer step tightens; any shorter one loosens, so the whole change waits.
+ */
+@Serializable
+@SerialName("set_wait_steps")
+data class SetWaitSteps(val seconds: List<Long>) : SettingChange {
+    override val key: String get() = "wait_steps"
+}
+
 /** A daily cap on opens of one app; null removes it. */
 @Serializable
 @SerialName("set_open_limit")

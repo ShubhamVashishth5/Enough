@@ -46,6 +46,13 @@ class SettingChangeJsonTest {
     }
 
     @Test
+    fun `vault pause steps keep their seconds and their type name`() {
+        assertEquals(SetWaitSteps(listOf(10, 30, 60, 120, 300)), roundTrip(SetWaitSteps(listOf(10, 30, 60, 120, 300))))
+        val json = Json.encodeToString(SettingChange.serializer(), SetWaitSteps(listOf(5, 10)))
+        assertEquals("""{"type":"set_wait_steps","seconds":[5,10]}""", json)
+    }
+
+    @Test
     fun `json carries a stable type name`() {
         val json = Json.encodeToString(SettingChange.serializer(), SetBudget(30))
         assertEquals("set_budget", Json.parseToJsonElement(json).jsonObject["type"]?.jsonPrimitive?.content)

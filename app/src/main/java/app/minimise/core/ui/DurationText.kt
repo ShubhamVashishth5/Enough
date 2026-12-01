@@ -35,3 +35,19 @@ fun durationSpoken(duration: Duration): String {
         else -> stringResource(R.string.duration_under_a_minute)
     }
 }
+
+/** A pause: "10 s", "2 min" or "1 min 30 s". */
+@Composable
+fun waitText(duration: Duration): String {
+    val minutes = duration.inWholeMinutes
+    val seconds = duration.inWholeSeconds % 60
+    return when {
+        minutes > 0 && seconds > 0 -> stringResource(R.string.wait_minutes_seconds, minutes, seconds)
+        minutes > 0 -> stringResource(R.string.duration_minutes, minutes)
+        else -> stringResource(R.string.wait_seconds, seconds)
+    }
+}
+
+/** Vault pause steps in order: "10 s, 20 s, 40 s, 1 min, 2 min". */
+@Composable
+fun waitStepsText(steps: List<Duration>): String = steps.map { waitText(it) }.joinToString(", ")

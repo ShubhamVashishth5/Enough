@@ -49,6 +49,16 @@ class BreathePauseRuleTest {
     }
 
     @Test
+    fun `a mode lengthens a breathe pause only past the user's own first step outside any mode`() {
+        val ownBase = listOf(60.seconds, 120.seconds)
+        val work = listOf(60.seconds, 180.seconds)
+        // Work's first step is no longer than the user's own, so a 5-second app keeps its 5 seconds.
+        assertEquals(Decision.Pause(5.seconds, breatheOnly = true), BreathePauseRule.evaluate(ctx(whatsapp.copy(breatheWait = 5.seconds)), work, ownBase))
+        // Without its own pause, a breathe app takes the first step in force.
+        assertEquals(Decision.Pause(60.seconds, breatheOnly = true), BreathePauseRule.evaluate(ctx(whatsapp), ownBase, ownBase))
+    }
+
+    @Test
     fun `tool and vault apps are left to the other rules`() {
         assertEquals(Decision.Allow, BreathePauseRule.evaluate(ctx(maps), steps))
         assertEquals(Decision.Allow, BreathePauseRule.evaluate(ctx(instagram), steps))

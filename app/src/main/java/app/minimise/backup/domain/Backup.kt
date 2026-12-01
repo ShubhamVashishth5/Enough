@@ -27,6 +27,8 @@ data class Backup(
     val budgetMinutes: Int,
     /** When a new day starts, in minutes after midnight. Missing from files made before 0.5, which leave this phone's alone. */
     val dayStartMinute: Int? = null,
+    /** The Vault pause outside any mode. Missing from older files, which leave this phone's alone. */
+    val waitStepsSeconds: List<Long>? = null,
     val taperFloorMinutes: Int? = null,
     val firstHourRule: Boolean = false,
     val earnIt: Boolean = false,
