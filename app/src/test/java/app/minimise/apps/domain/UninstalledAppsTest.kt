@@ -1,6 +1,5 @@
 package app.minimise.apps.domain
 
-import app.minimise.core.prefs.Settings
 import app.minimise.core.time.FakeTimeSource
 import app.minimise.core.time.plus
 import app.minimise.settings.domain.GuardResult
@@ -12,7 +11,6 @@ import app.minimise.testing.AppSettingsTargetForTest
 import app.minimise.testing.FakeAppRepository
 import app.minimise.testing.FakeEventLog
 import app.minimise.testing.FakePendingChangeStore
-import app.minimise.testing.FakeSettingsStore
 import app.minimise.testing.app
 import java.time.Instant
 import kotlin.time.Duration
@@ -144,27 +142,5 @@ class UninstalledAppsTest {
         clock.advance(2.days)
         uninstalledApps.sweep()
         assertEquals(AppKind.VAULT, apps.kindOf(game.packageName))
-    }
-
-    @Test
-    fun `an auto-vaulted game comes back as a tool app once forgotten`() = runTest {
-        val newGame = app("Arcade")
-        apps.state.value = apps.state.value + newGame
-        installed[newGame.packageName] = true
-        val notices = mutableListOf<String>()
-        val autoVault = AutoVault(apps, guard, FakeSettingsStore(Settings(onboardingDone = true)), events, clock, object : AutoVaultNotice {
-            override fun show(appLabel: String) {
-                notices += appLabel
-            }
-        })
-        autoVault.onInstalled(newGame.packageName, "Arcade", AppCategory.GAME)
-        assertEquals(AppKind.VAULT, apps.kindOf(newGame.packageName))
-
-        uninstall(newGame.packageName)
-        clock.advance(1.days)
-        install(newGame.packageName)
-        autoVault.onInstalled(newGame.packageName, "Arcade", AppCategory.GAME)
-        assertEquals(AppKind.TOOL, apps.kindOf(newGame.packageName))
-        assertEquals(listOf("Arcade"), notices)
     }
 }

@@ -96,7 +96,7 @@ Tightening a rule is instant; loosening one is slow, so a weak moment can't undo
 | Typing penance | Disabling outside a cooldown means typing a long passage exactly, with no paste |
 | Uninstall guard | During a lock the app blocks its own uninstall and its App Info page, plus the accessibility and "force stop" screens that would switch it off |
 | Clock-proof | Timers ignore manual changes to the phone's date and time, so moving the clock forward doesn't end a block |
-| Auto-Vault new installs | Installing a new social, video or game app adds it to the Vault automatically |
+| Reinstall memory | An uninstalled app keeps its Vault place for 24 hours, so reinstalling it gets nothing back. New installs start as Tool apps: a first install can be genuine, so nothing goes into the Vault on its own |
 | Honest limits | Show in onboarding what can't be stopped (safe mode, a factory reset). The goal is to make cheating effortful, not impossible |
 
 ## Features 4: productivity
