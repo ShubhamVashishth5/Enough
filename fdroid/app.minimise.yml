@@ -95,7 +95,16 @@ Builds:
     gradle:
       - yes
 
+  - versionName: 0.6.0
+    versionCode: 9
+    commit: v0.6.0
+    subdir: app
+    sudo:
+      - sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0'
+    gradle:
+      - yes
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 0.5.2
-CurrentVersionCode: 8
+CurrentVersion: 0.6.0
+CurrentVersionCode: 9
