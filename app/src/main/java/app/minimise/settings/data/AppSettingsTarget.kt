@@ -19,6 +19,7 @@ import app.minimise.modes.domain.modeEditDirection
 import app.minimise.places.domain.Place
 import app.minimise.places.domain.PlaceModes
 import app.minimise.places.domain.PlaceRepository
+import app.minimise.stickers.domain.ModeStickerRepository
 import app.minimise.settings.domain.RemovePlace
 import app.minimise.settings.domain.SavePlace
 import app.minimise.settings.domain.SetAwayMode
@@ -69,6 +70,7 @@ class AppSettingsTarget @Inject constructor(
     private val keyRepository: KeyRepository,
     private val modeRepository: ModeRepository,
     private val placeRepository: PlaceRepository,
+    private val stickerRepository: ModeStickerRepository,
     private val activeMode: ActiveModeProvider,
     private val dayBoundary: DayBoundary,
     private val timeSource: TimeSource,
@@ -223,6 +225,7 @@ class AppSettingsTarget @Inject constructor(
             Unit
         } else {
             modeRepository.delete(change.id)
+            stickerRepository.deleteForMode(change.id)
             settingsStore.update { if (it.manualModeId == change.id) it.copy(manualModeId = null, manualModeUntil = null) else it }
         }
         is SavePlace -> applyPlace(change)

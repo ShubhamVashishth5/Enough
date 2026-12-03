@@ -23,7 +23,8 @@
     <!-- Opens the system dialog that exempts the app from battery optimisation. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
-    <!-- Physical key: read an NFC sticker's ID. The QR scanner library adds CAMERA. Neither is required. -->
+    <!-- Physical key and mode stickers: read an NFC sticker's ID, and write a mode sticker when it's paired.
+         The QR scanner library adds CAMERA. Neither is required. -->
     <uses-permission android:name="android.permission.NFC" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -153,6 +154,22 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity="app.minimise.intervention" />
+
+        <!-- A tapped mode sticker turns its mode on. Android opens this for Enough's own record type, from
+             any screen; it has no screen of its own. -->
+        <activity
+            android:name=".stickers.ModeStickerActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Minimise.Sticker">
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/vnd.app.minimise.mode" />
+            </intent-filter>
+        </activity>
 
         <!-- The QR scanner, allowed to turn with the phone. -->
         <activity

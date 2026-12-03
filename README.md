@@ -83,6 +83,11 @@ rough location.
   now*, then a radius from 100 m to 1 km. One more mode can cover being at none of them, such as a
   commute. Enough checks where you are each time home is shown, never in the background; a schedule or a
   mode turned on by hand comes first. Moving a place or widening it waits 24 hours, like anything looser.
+- **Mode stickers.** Pair an NFC sticker with a mode and a length (Settings → Modes → Mode stickers), then
+  tap it from any screen to turn the mode on: one on the desk for Work, one by the bed for Sleep. A looser
+  mode waits 24 hours, as when you pick it by hand; tapping again shows how long is left. A sticker that's
+  also your physical key ends its mode early instead, except during a lock period. Hidden on phones
+  without NFC.
 - **Commitment.** Lock every setting for 7, 30 or 90 days. Skip a 24-hour wait only with a code a friend
   keeps, by typing out a 300-character passage, or with an NFC sticker or printed QR code you leave in
   another room. An uninstall guard and a clock that ignores the phone's date being changed. An app you
@@ -144,7 +149,7 @@ apps) or **home screen only**.
 | Post notifications | The digest summary and the weekly report. |
 | Do Not Disturb access | Turned on during focus sessions and put back afterwards. |
 | Calendar | The next event on the home screen, and calendar focus. |
-| NFC and camera | Pairing and checking a physical key (an NFC sticker or a printed QR code). |
+| NFC and camera | Pairing and checking a physical key (an NFC sticker or a printed QR code), and pairing mode stickers. A tapped mode sticker opens Enough through its own record type, so home never holds NFC in reader mode and tap-to-pay keeps working. |
 | Device admin | The uninstall guard. It asks for no device policies; being an admin is what blocks uninstalling. |
 | Write secure settings | Grayscale. Only ADB can grant it. |
 | Boot completed, set alarm | Re-arming the digest, weekly report and calendar focus alarms after a restart; opening the timer from home. |

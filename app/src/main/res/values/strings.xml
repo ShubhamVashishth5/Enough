@@ -397,6 +397,40 @@
     <string name="places_check_mock">The last reading came from a mock location app, so it was ignored</string>
     <string name="places_check_inaccurate">The last reading was too rough to tell, so it was ignored</string>
 
+    <!-- Mode stickers -->
+    <string name="stickers_title">Mode stickers</string>
+    <string name="stickers_row_summary">Tap an NFC sticker to turn a mode on, from any screen</string>
+    <string name="stickers_explainer">Tap a sticker to turn its mode on for a set time, from any screen: one on the desk for Work, one by the bed for Sleep. A stricter mode starts at once; a looser one waits 24 hours, as when you pick it here. Tapping it again shows how long is left. A sticker that\'s also your physical key ends its mode early instead, except during a lock period. Most NFC stickers work, such as the common NTAG ones, as long as they aren\'t locked.</string>
+    <string name="stickers_nfc_off">Turn on NFC in the phone\'s settings to pair or tap a sticker.</string>
+    <string name="stickers_no_nfc">This phone has no NFC.</string>
+    <string name="stickers_pair">Pair a sticker</string>
+    <string name="sticker_mode">Mode</string>
+    <string name="sticker_length">For how long</string>
+    <string name="sticker_until_time">Until %s</string>
+    <string name="sticker_label">Name (optional)</string>
+    <string name="sticker_next">Next</string>
+    <string name="sticker_hold">Hold the sticker to the back of the phone and keep it there for a moment.</string>
+    <string name="sticker_writing">Writing to the sticker… keep it still.</string>
+    <string name="sticker_read_only">This sticker is locked, so it can\'t be written. Try another one.</string>
+    <string name="sticker_too_small">This sticker is too small to hold what it needs. Try another one.</string>
+    <string name="sticker_not_ndef">This kind of sticker can\'t be used. NTAG stickers work.</string>
+    <string name="sticker_write_failed">Couldn\'t write it. Hold the sticker still and try again.</string>
+    <string name="sticker_paired">%s is paired. Tap it from any screen.</string>
+    <string name="sticker_summary">%1$s · %2$s</string>
+    <string name="sticker_mode_removed">its mode was removed</string>
+    <string name="sticker_is_key">Also your physical key: a second tap ends the mode early</string>
+    <string name="sticker_remove_title">Remove %s?</string>
+    <string name="sticker_remove_body">The sticker will do nothing when tapped. You can pair it again at any time.</string>
+    <string name="sticker_remove">Remove</string>
+    <string name="sticker_started">%1$s until %2$s</string>
+    <string name="sticker_waiting">%1$s is looser, so it starts in %2$s</string>
+    <string name="sticker_refused">%1$s is looser, and a lock period is on until %2$s</string>
+    <string name="sticker_left">%1$s: %2$s left</string>
+    <string name="sticker_on_until_changed">%s is on until you change it</string>
+    <string name="sticker_ended">%s ended</string>
+    <string name="sticker_cant_end">%1$s can\'t end early during a lock period, which runs until %2$s</string>
+    <string name="sticker_mode_gone">This sticker\'s mode was removed. Pair it again in Settings → Modes → Mode stickers.</string>
+
     <!-- Schedules -->
     <string name="schedules_title">Schedules</string>
     <string name="schedules_explainer">Inside a schedule, Vault apps are blocked. Only your physical key or an emergency pass gets past. A new or longer schedule applies at once; a shorter one, or removing it, waits 24 hours.</string>
@@ -1070,6 +1104,8 @@
     <string name="debug_usage_day">Usage day %s</string>
     <string name="debug_usage_reset">Reset</string>
     <string name="debug_usage_unlocks">Unlocks today: %1$d · Vault %2$d s</string>
+    <string name="debug_sticker_pretend">Debug: pair a pretend sticker</string>
+    <string name="debug_sticker_id">Debug: sticker ID %s</string>
     <string name="debug_on">On</string>
     <string name="debug_off">Off</string>
 </resources>

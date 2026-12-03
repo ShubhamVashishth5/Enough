@@ -15,6 +15,8 @@ import app.minimise.modes.domain.ModeRepository
 import app.minimise.modes.domain.manualPickAt
 import app.minimise.schedules.domain.Schedule
 import app.minimise.schedules.domain.ScheduleRepository
+import app.minimise.stickers.data.StickerLengths
+import app.minimise.stickers.domain.ModeStickerRepository
 import app.minimise.swaps.domain.SwapRepository
 import app.minimise.unlock.domain.FriendCodeRepository
 import javax.inject.Inject
@@ -29,6 +31,7 @@ class LocalSettingsReader @Inject constructor(
     private val keyRepository: KeyRepository,
     private val friendCodes: FriendCodeRepository,
     private val swapRepository: SwapRepository,
+    private val stickerRepository: ModeStickerRepository,
     private val timeSource: TimeSource,
 ) {
     suspend fun read(): LocalSettings {
@@ -64,6 +67,12 @@ class LocalSettingsReader @Inject constructor(
             // TODO(question): friend codes are 8 characters, so their unsalted hashes in a file the user
             // holds could be brute-forced offline. Keep them in the backup, or make new codes after a move?
             friendCodeHashes = friendCodes.unusedHashes().sorted(),
+            // A sticker whose mode is gone does nothing, so it isn't carried over.
+            modeStickers = stickerRepository.all().mapNotNull { sticker ->
+                val mode = modes.firstOrNull { it.id == sticker.modeId } ?: return@mapNotNull null
+                val (kind, value) = StickerLengths.encode(sticker.length)
+                Backup.ModeSticker(sticker.label, sticker.tagHash, mode.backupKey(), kind, value)
+            }.sortedBy { it.tagHash },
             swaps = swapRepository.all().map { Backup.Swap(it.text, it.packageName) },
             digestEnabled = settings.digestEnabled,
             digestExempt = settings.digestExempt.sorted(),

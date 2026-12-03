@@ -13,6 +13,7 @@ import app.minimise.core.db.FriendCodeDao
 import app.minimise.core.db.GrantDao
 import app.minimise.core.db.KeyDao
 import app.minimise.core.db.ModeDao
+import app.minimise.core.db.ModeStickerDao
 import app.minimise.core.db.NoteDao
 import app.minimise.core.db.PendingChangeDao
 import app.minimise.core.db.PlaceDao
@@ -106,6 +107,9 @@ object CoreProviders {
 
     @Provides
     fun placeDao(db: AppDatabase): PlaceDao = db.placeDao()
+
+    @Provides
+    fun modeStickerDao(db: AppDatabase): ModeStickerDao = db.modeStickerDao()
 
     @Provides
     @Singleton

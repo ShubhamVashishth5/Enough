@@ -11,6 +11,7 @@ import app.minimise.core.time.plus
 import app.minimise.core.ui.ticker
 import app.minimise.modes.domain.ActiveModeProvider
 import app.minimise.modes.domain.Mode
+import app.minimise.modes.domain.ModeLength
 import app.minimise.modes.domain.ModeRepository
 import app.minimise.modes.domain.manualPickAt
 import app.minimise.places.domain.PlaceCheck
@@ -155,18 +156,13 @@ class ModesViewModel @Inject constructor(
 
     fun onEndDismissed() = dialogs.update { it.copy(endFor = null) }
 
-    fun onUseFor(hours: Int) = pick { now -> now + hours.hours }
+    fun onUseFor(hours: Int) = pick(ModeLength.ForHours(hours))
 
-    /** Until the usage day ends ([Defaults.DAY_RESET]). */
-    fun onUseUntilReset() = pick { dayBoundary.endOf(dayBoundary.today()) }
+    /** Until the usage day ends. */
+    fun onUseUntilReset() = pick(ModeLength.UntilReset)
 
     /** Until the next [time]: later today, or tomorrow if it has passed. */
-    fun onUseUntil(time: LocalTime) = pick { now ->
-        val zone = timeSource.zone()
-        val today = now.atZone(zone).toLocalDate()
-        today.atTime(time).atZone(zone).toInstant().takeIf { it.isAfter(now) }
-            ?: today.plusDays(1).atTime(time).atZone(zone).toInstant()
-    }
+    fun onUseUntil(time: LocalTime) = pick(ModeLength.UntilTime(time))
 
     /** Ends the hand-picked mode now. Stricter than it, or the same, applies at once; looser waits 24 hours. */
     fun onFollowSchedules() {
@@ -215,10 +211,10 @@ class ModesViewModel @Inject constructor(
     }
 
     /** A stricter mode, or a later end, applies at once; a looser one, or a sooner end, waits 24 hours. */
-    private fun pick(until: (Instant) -> Instant) {
+    private fun pick(length: ModeLength) {
         val modeId = dialogs.value.endFor ?: return
         dialogs.update { it.copy(endFor = null) }
-        val end = until(timeSource.now())
+        val end = length.endAt(timeSource.now(), timeSource.zone(), dayBoundary)
         viewModelScope.launch { settingsGuard.request(SetManualMode(modeId, end.toEpochMilli())) }
     }
 
@@ -231,10 +227,7 @@ class ModesViewModel @Inject constructor(
         val choosingAway: Boolean = false,
     )
 
-    companion object {
-        /** The "For N hours" choices when turning a mode on. */
-        val PICK_HOURS: List<Int> = listOf(1, 2, 4)
-
-        private val REFRESH = 15.seconds
+    private companion object {
+        val REFRESH = 15.seconds
     }
 }

@@ -30,6 +30,7 @@ import app.minimise.keys.ui.KeysRoute
 import app.minimise.focus.ui.FocusSettingsRoute
 import app.minimise.modes.ui.ModeEditRoute
 import app.minimise.modes.ui.ModesRoute
+import app.minimise.stickers.ui.ModeStickersRoute
 import app.minimise.digest.ui.DigestRoute
 import app.minimise.digest.ui.DigestSettingsRoute
 import app.minimise.capture.ui.CaptureRoute
@@ -174,7 +175,10 @@ fun LauncherNavHost(
             FocusSettingsRoute(onOpenPermissions = { navController.navigate(Destination.Permissions) })
         }
         screen<Destination.Modes> {
-            ModesRoute(onEdit = { navController.navigate(Destination.ModeEdit(it)) })
+            ModesRoute(
+                onEdit = { navController.navigate(Destination.ModeEdit(it)) },
+                onOpenStickers = { navController.navigate(Destination.ModeStickers) },
+            )
         }
         screen<Destination.Digest> {
             DigestRoute(extra = { InboxLink(onOpenInbox = { navController.navigate(Destination.Inbox) }) })
@@ -187,6 +191,9 @@ fun LauncherNavHost(
         }
         screen<Destination.DigestSettings> {
             DigestSettingsRoute(onOpenPermissions = { navController.navigate(Destination.Permissions) })
+        }
+        screen<Destination.ModeStickers> {
+            ModeStickersRoute()
         }
         screen<Destination.ModeEdit> {
             ModeEditRoute(onSaved = { navController.popBackStack() })

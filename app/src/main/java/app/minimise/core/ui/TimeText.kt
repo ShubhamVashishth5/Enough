@@ -18,6 +18,10 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
+/** [timeText] outside composition (a toast). */
+fun timeText(context: Context, time: LocalTime): String =
+    time.format(DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"))
+
 /** "22:00" or "10:00 PM", following the phone's 24-hour setting. */
 @Composable
 fun timeText(time: LocalTime): String {

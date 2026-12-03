@@ -87,4 +87,19 @@ class BackupCodecTest {
         )
         assertEquals(BackupCodec.Decoded.Ok(withModes), BackupCodec.decode(BackupCodec.encode(withModes)))
     }
+
+    @Test
+    fun `mode stickers read back the same, and a file without them leaves this phone's alone`() {
+        val withStickers = backup.copy(
+            modeStickers = listOf(
+                Backup.ModeSticker("Desk", "ef56", mode = "work", lengthKind = "hours", lengthValue = 2),
+                Backup.ModeSticker("Bed", "ab78", mode = "custom:Night", lengthKind = "reset"),
+            ),
+        )
+        assertEquals(BackupCodec.Decoded.Ok(withStickers), BackupCodec.decode(BackupCodec.encode(withStickers)))
+        val old = BackupCodec.encode(backup).replace(Regex(""",\s*"modeStickers": null"""), "")
+        assertTrue(!old.contains("modeStickers"))
+        val decoded = BackupCodec.decode(old) as BackupCodec.Decoded.Ok
+        assertNull(decoded.backup.modeStickers)
+    }
 }

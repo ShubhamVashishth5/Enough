@@ -54,6 +54,9 @@ sealed interface Destination {
     data class ModeEdit(val id: Long) : Destination
 
     @Serializable
+    data object ModeStickers : Destination
+
+    @Serializable
     data object Digest : Destination
 
     @Serializable

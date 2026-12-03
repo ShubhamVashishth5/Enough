@@ -17,6 +17,10 @@ import app.minimise.display.domain.GrayscaleMode
 import app.minimise.settings.domain.GuardResult
 import app.minimise.settings.domain.SettingsGuard
 import app.minimise.swaps.domain.Swap
+import app.minimise.modes.domain.ModeRepository
+import app.minimise.stickers.data.StickerLengths
+import app.minimise.stickers.domain.ModeSticker
+import app.minimise.stickers.domain.ModeStickerRepository
 import app.minimise.swaps.domain.SwapRepository
 import app.minimise.unlock.domain.FriendCodeRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -54,6 +58,8 @@ class BackupImporter @Inject constructor(
     private val settingsStore: SettingsStore,
     private val swapRepository: SwapRepository,
     private val friendCodes: FriendCodeRepository,
+    private val stickerRepository: ModeStickerRepository,
+    private val modeRepository: ModeRepository,
     private val timeSource: TimeSource,
 ) {
     sealed interface Result {
@@ -138,6 +144,17 @@ class BackupImporter @Inject constructor(
         // A backup without codes leaves the ones here alone, so the friend's codes keep working.
         if (incoming.friendCodeHashes.isNotEmpty() && incoming.friendCodeHashes.toSet() != here.friendCodeHashes.toSet()) {
             friendCodes.replaceAll(incoming.friendCodeHashes)
+        }
+        // After the guarded changes, so a mode of the user's own added from the backup is there to point at.
+        // A sticker whose mode isn't here (one still waiting to be added) is skipped.
+        incoming.modeStickers?.takeIf { it.toSet() != here.modeStickers.orEmpty().toSet() }?.let { list ->
+            val modes = modeRepository.all()
+            stickerRepository.replaceAll(
+                list.mapNotNull { sticker ->
+                    val mode = modes.firstOrNull { (it.presetKey ?: (Backup.CUSTOM_PREFIX + it.name)) == sticker.mode } ?: return@mapNotNull null
+                    ModeSticker(0, sticker.label, sticker.tagHash, mode.id, StickerLengths.decode(sticker.lengthKind, sticker.lengthValue))
+                }.distinctBy { it.tagHash },
+            )
         }
     }
 }

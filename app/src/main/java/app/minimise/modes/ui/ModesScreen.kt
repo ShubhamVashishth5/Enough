@@ -21,12 +21,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.minimise.BuildConfig
 import app.minimise.R
 import app.minimise.core.Defaults
 import app.minimise.core.ui.ChoiceText
@@ -37,11 +39,13 @@ import app.minimise.core.ui.durationText
 import app.minimise.core.ui.timeText
 import app.minimise.core.ui.windowText
 import app.minimise.modes.domain.Mode
+import app.minimise.modes.domain.ModeLength
 import app.minimise.places.ui.placeStatusText
+import app.minimise.stickers.ui.hasNfc
 import java.time.LocalTime
 
 @Composable
-fun ModesRoute(onEdit: (Long) -> Unit, viewModel: ModesViewModel = hiltViewModel()) {
+fun ModesRoute(onEdit: (Long) -> Unit, onOpenStickers: () -> Unit, viewModel: ModesViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) { viewModel.openedModes.collect(onEdit) }
     ScreenScaffold(title = stringResource(R.string.modes_title)) {
@@ -80,6 +84,14 @@ fun ModesRoute(onEdit: (Long) -> Unit, viewModel: ModesViewModel = hiltViewModel
                 Text(stringResource(R.string.modes_add), style = MaterialTheme.typography.titleMedium)
             }
             AwayRow(state.away, state.modes, onClick = viewModel::onChooseAway)
+            // Phones without NFC hide stickers, like the NFC key. Debug builds show them, for emulators.
+            if (hasNfc(LocalContext.current) || BuildConfig.DEBUG) {
+                SettingsRow(
+                    title = stringResource(R.string.stickers_title),
+                    summary = stringResource(R.string.stickers_row_summary),
+                    onClick = onOpenStickers,
+                )
+            }
         }
     }
     if (state.away.choosing) {
@@ -222,7 +234,7 @@ private fun ModeEndDialog(
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
                 val style = MaterialTheme.typography.titleMedium
-                ModesViewModel.PICK_HOURS.forEach { hours ->
+                ModeLength.PICK_HOURS.forEach { hours ->
                     ChoiceText(text = pluralStringResource(R.plurals.mode_until_hours, hours, hours), onClick = { onFor(hours) }, style = style)
                 }
                 ChoiceText(text = stringResource(R.string.mode_until_reset, timeText(Defaults.DAY_RESET)), onClick = onUntilReset, style = style)

@@ -41,6 +41,8 @@ data class Backup(
     val schedules: List<Schedule> = emptyList(),
     val keys: List<Key> = emptyList(),
     val friendCodeHashes: List<String> = emptyList(),
+    /** Mode stickers, kept like keys as the hash of each one's ID. Missing from files made before 0.7, which leave this phone's alone. */
+    val modeStickers: List<ModeSticker>? = null,
     val swaps: List<Swap> = emptyList(),
     val digestEnabled: Boolean = false,
     val digestExempt: List<String> = emptyList(),
@@ -88,6 +90,20 @@ data class Backup(
     /** A paired physical key: its type (NFC or QR), label and the SHA-256 of its secret. */
     @Serializable
     data class Key(val type: String, val label: String, val secretHash: String)
+
+    /**
+     * A mode sticker: the SHA-256 of its ID, its mode as in [manualMode] (a preset key, or [CUSTOM_PREFIX]
+     * and a name), and how long it turns the mode on for: [lengthKind] "hours", "time" (minutes after
+     * midnight) or "reset".
+     */
+    @Serializable
+    data class ModeSticker(
+        val label: String,
+        val tagHash: String,
+        val mode: String,
+        val lengthKind: String,
+        val lengthValue: Int = 0,
+    )
 
     @Serializable
     data class Swap(val text: String, val packageName: String? = null)
