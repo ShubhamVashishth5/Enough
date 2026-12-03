@@ -48,11 +48,11 @@ Opens from home reach the gate directly, as before. Opens from anywhere else rea
 | `AppLocker` | Interface: `PlatformAppLocker`, `NoOpAppLocker` | 4.3 | Locks Vault apps at OS level where Android offers it. Below that API level it does nothing |
 | `BackupCodec` | Domain class, versioned JSON | 4.4 | Turns settings, rules, lists and key hashes into one file and back. Import goes through `SettingsGuard` |
 | `PauseVariant` | Registry keyed by `PauseVariantId`, like `UnlockMethod` | 5.4 | Breathing, one-line note, small sum, name the task. The pause screen shows whichever the rotation picks |
-| `ZoneSource` | Domain interface feeding `ActiveModeProvider` | 5.3 | Reports the current zone (a connected Bluetooth device or Wi-Fi network). A mode can be tied to a zone |
+| `PlaceTracker` | Domain class feeding `ActiveModeProvider`, with readings from `DeviceLocation` | 5.3 | Decides which saved place the phone is at, from a reading taken when home is shown. A mode can have places, and one mode can cover being at none of them |
 
-New event types: `PROTECTION_CHANGED`, `INTENTION_MET`, `INTENTION_MISSED`, `ZONE_CHANGED`, `PHONE_DOWN`, `RESET_STARTED`, `RESET_ENDED`. The pause variant shown goes in the `data` of `GATE_SHOWN`, so no new type is needed for it.
+New event types: `PROTECTION_CHANGED`, `INTENTION_MET`, `INTENTION_MISSED`, `PLACE_CHANGED`, `PHONE_DOWN`, `RESET_STARTED`, `RESET_ENDED`. The pause variant shown goes in the `data` of `GATE_SHOWN`, so no new type is needed for it.
 
-New tables: `vip_contacts` (5.1) and `zones` (5.3). Everything else is either an event or a scalar in `SettingsStore`.
+New tables: `vip_contacts` (5.1) and `places` (5.3). Everything else is either an event or a scalar in `SettingsStore`.
 
 One rule for the new producer: only one of the two foreground sources runs at a time. The accessibility service wins whenever it's on, so spans are never counted twice.
 
@@ -133,15 +133,31 @@ Phase 5 builds the draft's leftovers and the research-backed changes to the paus
 
 **Done when:** long-pressing the date turns the torch on, and again turns it off.
 
-### 5.3 Zones
+### 5.3 Places
 
-- `zones` table: name, type (`BLUETOOTH` or `WIFI`), the device address or network name, and a mode.
-- `ZoneSource` listens for Bluetooth connect and disconnect broadcasts (`BLUETOOTH_CONNECT` permission) and for Wi-Fi through a `NetworkCallback`. Reading a Wi-Fi name needs location permission, so Wi-Fi zones stay off until it's granted.
-- `ActiveModeProvider` order becomes: the hand-picked mode, then a zone's mode, then a schedule, then the main settings.
-- Adding a zone tied to a stricter mode is tightening. Removing a zone or pointing it at a looser mode is loosening.
-- Log `ZONE_CHANGED` on each change.
+- `places` table: name, latitude, longitude, radius (100 m to 1 km, 200 m by default) and a mode. A mode can have several places. `SettingsStore` gets `awayModeId`: the mode while the phone is at none of its places, or null for the main settings. There's no shipped Commute mode; the user makes one.
+- The mode editor gets "At a place" under "On a schedule". "Add where I am now" takes one fresh reading, then asks for a name and a radius. The Modes screen gets one row, "Away from your places", set to the main settings or any mode.
+- Places need precise location. Ask for `ACCESS_FINE_LOCATION` together with `ACCESS_COARSE_LOCATION` when the first place is added (Android 12 ignores a request for fine alone). With only approximate location granted, Places stays off and says so, with a button that asks again, or opens App info once Android stops asking. Android moves an approximate location by up to about 2 km on purpose, so it can't tell home from the café down the road.
+- No background location. `PlaceTracker` (domain, unit-tested) runs when home is shown, while Enough is in front. `DeviceLocation.current` takes the age of reading it accepts: an hour for the weather, `Defaults.PLACE_READING_FRESH_FOR` (2 minutes) for places, which never fall back to an older reading. With precise location, the GPS provider can be used below Android 12 too.
+- Deciding the place:
+  - The phone is inside a place when the distance to its centre is under its radius. Leaving takes the radius plus `Defaults.PLACE_EXIT_MARGIN` (100 m), so standing at the edge doesn't flicker. Inside two places at once, the nearest centre wins.
+  - The distance formula is plain Kotlin (haversine), since `Location.distanceTo` can't run in unit tests.
+  - Ignore readings marked as mock (`Location.isMock`, `isFromMockProvider` below Android 12) and readings less accurate than the place's radius.
+  - No reading isn't leaving. With location off, precise location taken away or no fix, the last place stays until a reading shows otherwise or the day starts again; after that no place is known and the main settings apply. Actually leaving is the only way to the away mode.
+  - The place and when it was last confirmed are kept in `SettingsStore`, so rules read it without waiting for a reading.
+- `ActiveModeProvider` order becomes: the hand-picked mode, then a schedule, then the place's mode (or the away mode at none), then the main settings. A schedule beats a place, so Sleep at 23:00 wins over being at home. `ModeTimeline.activeAt` takes the place's mode as one more input, and `switchDirection` weighs a hand-picked change as if the phone stays where it is.
+- Modes are compared through `Strictness`: stricter or the same applies now; looser or mixed waits 24 hours.
+  - `SavePlace` adding a place compares its mode with the away mode, since that's what applies there now. Changing only its mode compares the old mode with the new.
+  - `SavePlace` moving a place or changing its radius always waits 24 hours, so the office can't be dragged over the house.
+  - `RemovePlace` compares the place's mode with the away mode that takes over.
+  - `SetAwayMode` compares the old away mode with the new.
+  - A mode with places, or the away mode, can't be removed until its places are gone and away points elsewhere.
+- Log `PLACE_CHANGED` on each change, with the place's id (or away) in `data`. Never coordinates, so the CSV export holds none.
+- Backups leave places out: the file would hold the user's home and work, and it gets emailed and uploaded. `// TODO(question): or include them behind a switch on export?`
+- `// TODO(question): wait for two readings inside a place before switching to it, so a bus passing the gym doesn't turn on Gym mode?`
+- Permissions: `ACCESS_FINE_LOCATION`. The weather line works as before: `OpenMeteo.coordinate` still rounds to two decimals before sending.
 
-**Done when:** connecting to the car's Bluetooth switches to the chosen mode, disconnecting switches back, and deleting the zone shows as pending.
+**Done when:** on the emulator, with Home and Work places and a Commute mode for away, moving with `adb emu geo fix` from home to a point between them and on to work switches Home, Commute and Work at the next home screen each time; turning location off at home keeps Home; a mock-location app's reading changes nothing; and removing the Home place shows as pending.
 
 ### 5.4 Varied pauses
 
@@ -240,6 +256,7 @@ Add these to the first plan's checklist once the step they test has shipped, and
 - [ ] (4.2) On Android 17 with Advanced Protection on: the Permissions screen explains why accessibility is gone, and Lite protection takes over.
 - [ ] (4.4) Export, uninstall, reinstall and import: the Vault, budget and schedules return, and anything looser shows as pending.
 - [ ] (4.5) TalkBack on: home, the pause and the time box all work by touch exploration.
-- [ ] (5.3) Connect and disconnect a zone's Bluetooth device twice quickly: the mode settles without flicker or a pause screen loop.
+- [ ] (5.3) Unlock a few times standing at the edge of a place: the mode settles without flicker or a pause screen loop.
+- [ ] (5.3) Turn location off, or "Use precise location" off, at a place: its mode stays, and Places says why it can't check.
 - [ ] (5.4) Rotate the phone on each pause variant: the typed answer and the countdown survive.
 - [ ] (6.6) Network brake on: a Vault app loads inside a time box and stops loading within a few seconds of the box ending.
