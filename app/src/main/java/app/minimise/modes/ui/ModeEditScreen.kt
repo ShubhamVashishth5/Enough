@@ -47,6 +47,10 @@ import app.minimise.launcher.ui.Destination
 import app.minimise.modes.domain.Mode
 import app.minimise.modes.domain.ModeRepository
 import app.minimise.modes.domain.WaitSteps
+import app.minimise.core.prefs.SettingsStore
+import app.minimise.core.prefs.current
+import app.minimise.places.domain.PlaceRepository
+import app.minimise.places.ui.ModePlacesSection
 import app.minimise.settings.domain.RemoveMode
 import app.minimise.settings.domain.GuardResult
 import app.minimise.settings.domain.SaveMode
@@ -66,6 +70,7 @@ import kotlin.time.Duration
 /**
  * @property custom one of the user's own modes, which can be renamed ([nameText]) and removed.
  * @property removeScheduled removing it waits 24 hours, since it's on or has hours that tighten.
+ * @property removeBlocked it has places, or is the away mode, so it can't be removed yet.
  */
 data class ModeEditUiState(
     val name: String = "",
@@ -73,6 +78,7 @@ data class ModeEditUiState(
     val nameText: String = "",
     val nameTaken: Boolean = false,
     val removeScheduled: Boolean = false,
+    val removeBlocked: Boolean = false,
     val budgetText: String = "",
     /** The Vault pause, always [WaitSteps.COUNT] steps. */
     val waitSteps: List<Duration> = emptyList(),
@@ -89,6 +95,8 @@ class ModeEditViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val modeRepository: ModeRepository,
     private val appRepository: AppRepository,
+    private val placeRepository: PlaceRepository,
+    private val settingsStore: SettingsStore,
     private val settingsGuard: SettingsGuard,
 ) : ViewModel() {
     private val modeId = savedState.toRoute<Destination.ModeEdit>().id
@@ -161,6 +169,10 @@ class ModeEditViewModel @Inject constructor(
     fun onRemove() {
         if (!_uiState.value.custom) return
         viewModelScope.launch {
+            if (settingsStore.current().awayModeId == modeId || placeRepository.all().any { it.modeId == modeId }) {
+                _uiState.update { it.copy(removeBlocked = true) }
+                return@launch
+            }
             val result = settingsGuard.request(RemoveMode(modeId))
             _uiState.update { it.copy(result = result.takeIf { r -> r == GuardResult.AppliedNow }, removeScheduled = result is GuardResult.Scheduled) }
         }
@@ -225,6 +237,7 @@ fun ModeEditRoute(onSaved: () -> Unit, viewModel: ModeEditViewModel = hiltViewMo
                 WaitStepsFields(steps = state.waitSteps, onStep = viewModel::onWaitStep)
                 CheckRow(stringResource(R.string.mode_on_schedule), state.schedule != null, viewModel::onScheduleToggled)
                 state.schedule?.let { WindowFields(window = it, onChange = viewModel::onScheduleChange) }
+                ModePlacesSection()
                 CheckRow(stringResource(R.string.mode_only_apps), state.allowlist != null, viewModel::onAllowlistToggled)
             }
             state.allowlist?.let { allowed ->
@@ -249,6 +262,9 @@ fun ModeEditRoute(onSaved: () -> Unit, viewModel: ModeEditViewModel = hiltViewMo
                     TextButton(onClick = viewModel::onRemove) { Text(stringResource(R.string.mode_remove)) }
                     if (state.removeScheduled) {
                         Text(stringResource(R.string.mode_removed_later), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    if (state.removeBlocked) {
+                        Text(stringResource(R.string.mode_remove_has_places), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }

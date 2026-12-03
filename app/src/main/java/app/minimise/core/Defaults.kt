@@ -52,6 +52,18 @@ object Defaults {
     /** A last known location younger than this is used as it is, without asking for a new one. */
     val LOCATION_FRESH_FOR: Duration = 1.hours
 
+    /**
+     * Places: a reading older than this isn't used to decide where the phone is, and there's no falling
+     * back to an older one.
+     */
+    val PLACE_READING_FRESH_FOR: Duration = 2.minutes
+
+    /** Leaving a place takes its radius plus this, in metres, so standing at the edge doesn't flicker. */
+    const val PLACE_EXIT_MARGIN_METERS: Int = 100
+
+    /** A new place's radius in metres, until the user picks another. */
+    const val PLACE_RADIUS_METERS: Int = 200
+
     /** How long to wait for a new location, and for each Open-Meteo answer. */
     val LOCATION_TIMEOUT: Duration = 20.seconds
     val WEATHER_TIMEOUT: Duration = 10.seconds

@@ -13,6 +13,11 @@ import app.minimise.modes.domain.ActiveModeProvider
 import app.minimise.modes.domain.Mode
 import app.minimise.modes.domain.ModeRepository
 import app.minimise.modes.domain.manualPickAt
+import app.minimise.places.domain.PlaceCheck
+import app.minimise.places.domain.PlaceRepository
+import app.minimise.places.domain.PlaceTracker
+import app.minimise.places.ui.PlaceWhere
+import app.minimise.settings.domain.SetAwayMode
 import app.minimise.settings.domain.GuardResult
 import app.minimise.settings.domain.SaveMode
 import app.minimise.settings.domain.SetManualMode
@@ -54,6 +59,24 @@ data class ModesUiState(
     val nameTaken: Boolean = false,
     /** Where the clock starts when picking an end: the next whole hour. */
     val nextHour: LocalTime = LocalTime.NOON,
+    /** The names of each mode's places, by mode id. */
+    val placeNames: Map<Long, List<String>> = emptyMap(),
+    val away: AwayState = AwayState(),
+)
+
+/**
+ * The "Away from your places" row.
+ *
+ * @property modeId the away mode; null for the main settings.
+ * @property pending a waiting switch to another away mode, and how long until it applies.
+ */
+data class AwayState(
+    val modeId: Long? = null,
+    val anyPlaces: Boolean = false,
+    val pending: Pair<Long?, Duration>? = null,
+    val where: PlaceWhere = PlaceWhere.Unknown,
+    val lastCheck: PlaceCheck = PlaceCheck.NONE,
+    val choosing: Boolean = false,
 )
 
 /**
@@ -66,6 +89,8 @@ data class PendingSwitch(val modeId: Long?, val remaining: Duration, val until: 
 class ModesViewModel @Inject constructor(
     private val modeRepository: ModeRepository,
     settingsStore: SettingsStore,
+    placeRepository: PlaceRepository,
+    placeTracker: PlaceTracker,
     private val activeMode: ActiveModeProvider,
     private val settingsGuard: SettingsGuard,
     private val timeSource: TimeSource,
@@ -77,13 +102,16 @@ class ModesViewModel @Inject constructor(
     /** A mode just added, to open for editing. */
     val openedModes: Flow<Long> = opened.receiveAsFlow()
 
+    private val placeInfo = combine(placeRepository.places, placeTracker.lastCheck, ::Pair)
+
     val uiState: StateFlow<ModesUiState> = combine(
-        modeRepository.modes,
+        combine(modeRepository.modes, placeInfo, ::Pair),
         settingsStore.settings,
         settingsGuard.pending,
         dialogs,
         ticker(REFRESH).onEach { settingsGuard.applyDue() },
-    ) { modes, settings, pending, dialogs, _ ->
+    ) { (modes, placeInfo), settings, pending, dialogs, _ ->
+        val (places, lastCheck) = placeInfo
         val now = timeSource.now()
         val pick = settings.manualPickAt(now)
         ModesUiState(
@@ -110,6 +138,15 @@ class ModesViewModel @Inject constructor(
             addingMode = dialogs.adding,
             nameTaken = dialogs.nameTaken,
             nextHour = localTime(now).plusHours(1).withMinute(0).withSecond(0).withNano(0),
+            placeNames = places.groupBy({ it.modeId }, { it.name }),
+            away = AwayState(
+                modeId = settings.awayModeId,
+                anyPlaces = places.isNotEmpty(),
+                pending = pending.firstNotNullOfOrNull { p -> (p.change as? SetAwayMode)?.let { it.modeId to durationBetween(now, p.applyAt) } },
+                where = PlaceWhere.of(settings, places, now, dayBoundary::dayOf),
+                lastCheck = lastCheck,
+                choosing = dialogs.choosingAway,
+            ),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ModesUiState())
 
@@ -134,6 +171,16 @@ class ModesViewModel @Inject constructor(
     /** Ends the hand-picked mode now. Stricter than it, or the same, applies at once; looser waits 24 hours. */
     fun onFollowSchedules() {
         viewModelScope.launch { settingsGuard.request(SetManualMode(null)) }
+    }
+
+    fun onChooseAway() = dialogs.update { it.copy(choosingAway = true) }
+
+    fun onAwayDismissed() = dialogs.update { it.copy(choosingAway = false) }
+
+    /** [modeId] null: the main settings. Stricter or the same applies at once; looser waits 24 hours. */
+    fun onAwayPicked(modeId: Long?) {
+        dialogs.update { it.copy(choosingAway = false) }
+        viewModelScope.launch { settingsGuard.request(SetAwayMode(modeId)) }
     }
 
     fun onAddMode() = dialogs.update { it.copy(adding = true, nameTaken = false) }
@@ -177,7 +224,12 @@ class ModesViewModel @Inject constructor(
 
     private fun localTime(at: Instant): LocalTime = at.atZone(timeSource.zone()).toLocalTime()
 
-    private data class Dialogs(val endFor: Long? = null, val adding: Boolean = false, val nameTaken: Boolean = false)
+    private data class Dialogs(
+        val endFor: Long? = null,
+        val adding: Boolean = false,
+        val nameTaken: Boolean = false,
+        val choosingAway: Boolean = false,
+    )
 
     companion object {
         /** The "For N hours" choices when turning a mode on. */

@@ -19,6 +19,7 @@ import app.minimise.launcher.data.ShortcutDefaults
 import app.minimise.launcher.domain.DefaultApp
 import app.minimise.launcher.domain.Shortcut
 import app.minimise.monitor.AccessibilityActions
+import app.minimise.places.domain.PlaceTracker
 import app.minimise.protection.ProtectionStatus
 import app.minimise.protection.domain.ProtectionLevel
 import app.minimise.settings.domain.SettingsGuard
@@ -64,6 +65,7 @@ class HomeViewModel @Inject constructor(
     private val earnIt: EarnIt,
     private val shortcutDefaults: ShortcutDefaults,
     private val settingsStore: SettingsStore,
+    private val placeTracker: PlaceTracker,
     dayBoundary: DayBoundary,
     todayUsage: TodayUsageProvider,
     homeSlotsInitializer: HomeSlotsInitializer,
@@ -146,6 +148,8 @@ class HomeViewModel @Inject constructor(
             settingsGuard.applyDue()
             if (todayPrompt.claim()) promptToday.value = true
         }
+        // Places are only ever checked here, while Enough is in front: no background location.
+        viewModelScope.launch { placeTracker.check() }
     }
 
     fun onTodayPromptShown() {

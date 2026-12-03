@@ -15,6 +15,7 @@ import app.minimise.core.db.KeyDao
 import app.minimise.core.db.ModeDao
 import app.minimise.core.db.NoteDao
 import app.minimise.core.db.PendingChangeDao
+import app.minimise.core.db.PlaceDao
 import app.minimise.core.db.ScheduleDao
 import app.minimise.core.db.SwapDao
 import app.minimise.core.db.TaskDao
@@ -102,6 +103,9 @@ object CoreProviders {
 
     @Provides
     fun friendCodeDao(db: AppDatabase): FriendCodeDao = db.friendCodeDao()
+
+    @Provides
+    fun placeDao(db: AppDatabase): PlaceDao = db.placeDao()
 
     @Provides
     @Singleton

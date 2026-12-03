@@ -16,6 +16,12 @@ import app.minimise.modes.domain.ModeTimeline
 import app.minimise.modes.domain.ModeValues
 import app.minimise.modes.domain.manualPickAt
 import app.minimise.modes.domain.modeEditDirection
+import app.minimise.places.domain.Place
+import app.minimise.places.domain.PlaceModes
+import app.minimise.places.domain.PlaceRepository
+import app.minimise.settings.domain.RemovePlace
+import app.minimise.settings.domain.SavePlace
+import app.minimise.settings.domain.SetAwayMode
 import app.minimise.settings.domain.RemoveMode
 import app.minimise.settings.domain.SetBreatheWait
 import app.minimise.settings.domain.breatheWaitChangeDirection
@@ -62,6 +68,7 @@ class AppSettingsTarget @Inject constructor(
     private val scheduleRepository: ScheduleRepository,
     private val keyRepository: KeyRepository,
     private val modeRepository: ModeRepository,
+    private val placeRepository: PlaceRepository,
     private val activeMode: ActiveModeProvider,
     private val dayBoundary: DayBoundary,
     private val timeSource: TimeSource,
@@ -120,7 +127,8 @@ class AppSettingsTarget @Inject constructor(
                     ?: Direction.TIGHTEN.takeIf { edited.name != old.name }
             }
         }
-        is RemoveMode -> modeRepository.get(change.id)?.takeIf { it.isCustom }?.let { mode ->
+        // A mode with places, or the away mode, stays until its places are gone and away points elsewhere.
+        is RemoveMode -> modeRepository.get(change.id)?.takeIf { it.isCustom && !hasPlaces(it.id) }?.let { mode ->
             // Its hours go, and if it's the hand-picked mode the pick ends now.
             val hours = modeEditDirection(activeMode.baseValues(), mode, mode.values, newSchedule = null)
             val now = timeSource.now()
@@ -128,7 +136,49 @@ class AppSettingsTarget @Inject constructor(
             val pickEnds = if (pick?.modeId == mode.id) switchDirection(now, from = pick, to = null) else null
             if (hours == Direction.LOOSEN || pickEnds == Direction.LOOSEN) Direction.LOOSEN else Direction.TIGHTEN
         }
+        is SavePlace -> savePlaceDirection(change)
+        is RemovePlace -> placeRepository.get(change.id)?.let { place ->
+            PlaceModes.removeDirection(
+                base = activeMode.baseValues(),
+                away = valuesOf(settingsStore.current().awayModeId),
+                place = valuesOf(place.modeId),
+                lastPlace = placeRepository.all().size == 1,
+            )
+        }
+        is SetAwayMode -> {
+            val old = settingsStore.current().awayModeId
+            // A mode that's gone since the change was asked for changes nothing.
+            if (change.modeId != null && modeRepository.get(change.modeId) == null) {
+                null
+            } else {
+                PlaceModes.awayDirection(old, change.modeId, valuesOf(old), valuesOf(change.modeId))
+            }
+        }
     }
+
+    /** A new place weighed against the away mode it takes over from; an edit against the place as it is. */
+    private suspend fun savePlaceDirection(change: SavePlace): Direction? {
+        val mode = modeRepository.get(change.modeId) ?: return null
+        if (change.radiusMeters <= 0) return null
+        if (change.id == NEW_PLACE) {
+            if (change.latitude == null || change.longitude == null || change.name.isBlank()) return null
+            return PlaceModes.addDirection(
+                base = activeMode.baseValues(),
+                away = valuesOf(settingsStore.current().awayModeId),
+                place = mode.values,
+                firstPlace = placeRepository.all().isEmpty(),
+            )
+        }
+        val old = placeRepository.get(change.id) ?: return null
+        return PlaceModes.editDirection(old, change.applyTo(old), valuesOf(old.modeId), mode.values)
+    }
+
+    /** A mode's values, or the main settings' for none (or one that's gone). */
+    private suspend fun valuesOf(modeId: Long?): ModeValues =
+        modeId?.let { modeRepository.get(it)?.values } ?: activeMode.baseValues()
+
+    private suspend fun hasPlaces(modeId: Long): Boolean =
+        settingsStore.current().awayModeId == modeId || placeRepository.all().any { it.modeId == modeId }
 
     override suspend fun apply(change: SettingChange) = when (change) {
         is SetAppKind -> appRepository.setKind(change.packageName, change.kind)
@@ -169,14 +219,57 @@ class AppSettingsTarget @Inject constructor(
         } else {
             modeRepository.get(change.id)?.let { modeRepository.update(change.applyTo(it)) } ?: Unit
         }
-        is RemoveMode -> {
+        is RemoveMode -> if (hasPlaces(change.id)) {
+            Unit
+        } else {
             modeRepository.delete(change.id)
             settingsStore.update { if (it.manualModeId == change.id) it.copy(manualModeId = null, manualModeUntil = null) else it }
         }
+        is SavePlace -> applyPlace(change)
+        is RemovePlace -> {
+            placeRepository.delete(change.id)
+            // The phone was at it as of the last reading, so it's now at none of the places left.
+            settingsStore.update { settings ->
+                settings.placeFix?.takeIf { it.placeId == change.id }?.let { settings.copy(placeFix = it.copy(placeId = null)) } ?: settings
+            }
+        }
+        is SetAwayMode -> {
+            val mode = change.modeId?.takeIf { modeRepository.get(it) != null }
+            settingsStore.update { it.copy(awayModeId = mode) }
+        }
     }
 
+    private suspend fun applyPlace(change: SavePlace) {
+        // A change that waited may name a mode removed since: then it does nothing.
+        if (modeRepository.get(change.modeId) == null) return
+        if (change.id == NEW_PLACE) {
+            val latitude = change.latitude ?: return
+            val longitude = change.longitude ?: return
+            placeRepository.save(
+                Place(
+                    id = NEW_PLACE,
+                    name = change.name.trim().take(Place.MAX_NAME_LENGTH),
+                    latitude = latitude,
+                    longitude = longitude,
+                    radiusMeters = change.radiusMeters,
+                    modeId = change.modeId,
+                ),
+            )
+        } else {
+            placeRepository.get(change.id)?.let { placeRepository.save(change.applyTo(it)) }
+        }
+    }
+
+    private fun SavePlace.applyTo(place: Place) = place.copy(
+        name = name.trim().take(Place.MAX_NAME_LENGTH).ifEmpty { place.name },
+        latitude = latitude ?: place.latitude,
+        longitude = longitude ?: place.longitude,
+        radiusMeters = radiusMeters,
+        modeId = modeId,
+    )
+
     private suspend fun switchDirection(now: Instant, from: ManualPick?, to: ManualPick?): Direction? =
-        ModeTimeline.switchDirection(now, timeSource.zone(), modeRepository.all(), activeMode.baseValues(), from, to)
+        ModeTimeline.switchDirection(now, timeSource.zone(), modeRepository.all(), activeMode.baseValues(), from, to, activeMode.placeModeId())
 
     private fun SaveMode.applyTo(mode: Mode) = mode.copy(
         // Only the user's own modes are renamed; the shipped ones keep their names.
@@ -210,5 +303,8 @@ class AppSettingsTarget @Inject constructor(
     private companion object {
         /** [SaveMode] with this id adds a mode. */
         const val NEW_MODE = 0L
+
+        /** [SavePlace] with this id adds a place. */
+        const val NEW_PLACE = 0L
     }
 }

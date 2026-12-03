@@ -201,4 +201,18 @@ class SettingsGuardTest {
         assertTrue(guard.request(SetOpenLimit("wa", null)) is GuardResult.Scheduled)
         assertEquals(10, target.openLimits["wa"])
     }
+
+    @Test
+    fun `a place goes into the event log without its coordinates`() = runTest {
+        guard.request(SavePlace(0, "Home", modeId = 3, radiusMeters = 200, latitude = 51.123456, longitude = -0.654321))
+        val data = eventLog.events.value.single().data.orEmpty()
+        assertTrue(data, "save_place" in data && "Home" in data)
+        assertTrue(data, "51.12" !in data && "0.65" !in data)
+    }
+
+    @Test
+    fun `a change from a sticker says so in its event`() = runTest {
+        guard.request(SetManualMode(2, untilEpochMillis = 1_000L), source = "sticker")
+        assertTrue(eventLog.events.value.single().data.orEmpty().contains(""""source":"sticker""""))
+    }
 }

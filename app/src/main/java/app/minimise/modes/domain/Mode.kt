@@ -51,8 +51,14 @@ interface ModeRepository {
 
 /** The one place rules get their values from, so no rule needs to know about modes. */
 interface ActiveModeProvider {
-    /** The mode in effect now: the one picked by hand while it lasts, else the first whose schedule is on, else none. */
+    /**
+     * The mode in effect now: the one picked by hand while it lasts, else the first whose schedule is on,
+     * else the one the phone's place calls for, else none.
+     */
     suspend fun active(): Mode?
+
+    /** The mode the phone's place calls for now (its place's, or the away mode), whatever else is on; null for none. */
+    suspend fun placeModeId(): Long?
 
     suspend fun values(): ModeValues
 

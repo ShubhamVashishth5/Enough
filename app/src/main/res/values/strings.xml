@@ -321,7 +321,7 @@
     <string name="mode_home">Home</string>
     <string name="mode_sleep">Sleep</string>
     <string name="modes_title">Modes</string>
-    <string name="modes_explainer">Each mode has its own budget and waits, and can let only chosen apps open. Turn one on here until a time you choose, or give it a schedule; either way it ends by itself. Switching to a stricter mode applies at once. Ending one early, or switching to a looser one, waits 24 hours.</string>
+    <string name="modes_explainer">Each mode has its own budget and waits, and can let only chosen apps open. Turn one on here until a time you choose, give it a schedule, or give it places such as home or the office. Switching to a stricter mode applies at once. Ending one early, or switching to a looser one, waits 24 hours.</string>
     <string name="modes_follow">Follow schedules</string>
     <string name="modes_follow_summary">Each mode turns on during its own hours</string>
     <string name="modes_now">%s · on now</string>
@@ -357,6 +357,45 @@
     <string name="mode_on_schedule">On a schedule</string>
     <string name="mode_only_apps">Only let chosen apps open</string>
     <string name="mode_saved_later">Saved. It makes the mode looser, so it applies in 24 hours; see Pending changes.</string>
+    <string name="mode_remove_has_places">This mode can\'t be removed while it has places, or while it\'s the mode for Away from your places. Remove its places and choose another away mode first.</string>
+    <string name="modes_at_places">at %s</string>
+
+    <!-- Places -->
+    <string name="places_title">At a place</string>
+    <string name="places_explainer">This mode turns on while the phone is at one of these places. Enough checks where you are each time home is shown, never in the background. A schedule, or a mode you turn on here by hand, comes first.</string>
+    <string name="places_add_here">Add where I am now</string>
+    <string name="places_finding">Finding where you are…</string>
+    <string name="places_no_fix">Couldn\'t find where you are. Check that location is on, then try again by a window or outside.</string>
+    <string name="places_location_off">Location is off. Turn it on in the phone\'s quick settings, then try again.</string>
+    <string name="places_mock">That reading came from a mock location app, so it can\'t be used.</string>
+    <string name="places_too_rough">That reading was too rough (about %d m) to save as a place. Try again in a moment, by a window or outside.</string>
+    <string name="places_needs_precise">Places need precise location. With approximate location, Android moves where you are by up to 2 km on purpose, so it can\'t tell home from the café down the road. Until it\'s allowed, places stay off.</string>
+    <string name="places_allow_precise">Allow precise location</string>
+    <string name="place_new_title">New place</string>
+    <string name="place_name_label">Name</string>
+    <string name="place_radius">Radius</string>
+    <string name="place_radius_meters">%d m</string>
+    <string name="place_radius_note">Smaller ones are greyed out: this reading is only good to about %d m.</string>
+    <string name="place_mode">Mode while there</string>
+    <string name="place_move_here">Move it to where I am now</string>
+    <string name="place_moved">Moved to where you are now</string>
+    <string name="place_move_note">Moving a place or changing its radius waits 24 hours. A stricter mode applies at once; a looser one waits too.</string>
+    <string name="place_remove">Remove this place</string>
+    <string name="place_saved_later">It makes things looser, so it applies in 24 hours; see Pending changes.</string>
+    <string name="place_summary">%d m around where you saved it</string>
+    <string name="place_pending_add">Being added: applies in %s</string>
+    <string name="places_away">Away from your places</string>
+    <string name="places_away_main">Main settings</string>
+    <string name="places_away_explainer">The mode while the phone is at none of your places, such as on the way to work. It only counts once a mode has a place. A stricter one applies at once; a looser one waits 24 hours.</string>
+    <string name="places_away_none_yet">Give a mode a place first: open a mode and choose Add where I am now.</string>
+    <string name="places_now_at">Now at %s</string>
+    <string name="places_now_away">Now away from your places</string>
+    <string name="places_now_unknown">Where you are isn\'t known yet today</string>
+    <string name="places_check_needs_precise">Can\'t check where you are: precise location is off</string>
+    <string name="places_check_location_off">Can\'t check where you are: location is off</string>
+    <string name="places_check_no_fix">Couldn\'t find where you are at the last check</string>
+    <string name="places_check_mock">The last reading came from a mock location app, so it was ignored</string>
+    <string name="places_check_inaccurate">The last reading was too rough to tell, so it was ignored</string>
 
     <!-- Schedules -->
     <string name="schedules_title">Schedules</string>
@@ -520,6 +559,10 @@
     <string name="pending_mode_edit">Changes to %s mode</string>
     <string name="pending_mode_added">Add the %s mode</string>
     <string name="pending_mode_removed">Remove the %s mode</string>
+    <string name="pending_place_added">Add the place %1$s, for %2$s</string>
+    <string name="pending_place_edit">Changes to the place %s</string>
+    <string name="pending_place_removed">Remove the place %s</string>
+    <string name="pending_away_mode">Away from your places → %s</string>
     <string name="pending_breathe_wait">%1$s → %2$d s breathe pause</string>
     <string name="pending_breathe_wait_usual">%s → the usual breathe pause</string>
     <string name="pending_vault_wait">%1$s → pauses at least %2$s</string>

@@ -36,4 +36,7 @@ enum class EventType {
      * lengthen Vault pauses or count towards open limits.
      */
     BREATHE_PROCEEDED,
+
+    /** A reading put the phone at another place, or at none of them. data: the place's id, or "away". Never coordinates. */
+    PLACE_CHANGED,
 }

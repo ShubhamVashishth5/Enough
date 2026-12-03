@@ -65,4 +65,18 @@ class SettingChangeJsonTest {
         val json = Json.encodeToString(SettingChange.serializer(), SetBudget(30))
         assertEquals("set_budget", Json.parseToJsonElement(json).jsonObject["type"]?.jsonPrimitive?.content)
     }
+
+    @Test
+    fun `places keep their type names, and new ones are told apart by name`() {
+        val add = SavePlace(0, "Home", modeId = 3, radiusMeters = 200, latitude = 51.5, longitude = -0.12)
+        assertEquals(add, roundTrip(add))
+        assertEquals("place:new:Home", add.key)
+        assertEquals("place:4", SavePlace(4, "Home", 3, 200).key)
+        assertEquals("place:4", RemovePlace(4).key)
+        assertEquals(SetAwayMode(null), roundTrip(SetAwayMode(null)))
+        assertEquals("save_place", Json.parseToJsonElement(Json.encodeToString(SettingChange.serializer(), add)).jsonObject["type"]?.jsonPrimitive?.content)
+        assertEquals("remove_place", Json.parseToJsonElement(Json.encodeToString(SettingChange.serializer(), RemovePlace(4))).jsonObject["type"]?.jsonPrimitive?.content)
+        assertEquals("set_away_mode", Json.parseToJsonElement(Json.encodeToString(SettingChange.serializer(), SetAwayMode(2))).jsonObject["type"]?.jsonPrimitive?.content)
+        assertEquals(SavePlace(0, "Home", 3, 200), add.withoutCoordinates())
+    }
 }

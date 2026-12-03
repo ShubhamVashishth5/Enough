@@ -108,4 +108,24 @@ class ModeTimelineTest {
         assertEquals(Direction.TIGHTEN, direction("10:00", from = null, to = ManualPick(99, at("12:00"))))
         assertNull(ModeTimeline.activeAt(at("10:00"), zone, modes, ManualPick(99, at("12:00"))))
     }
+
+    @Test
+    fun `a place's mode comes after a pick and a schedule`() {
+        val sleepNights = sleep.copy(schedule = WeeklyWindow(DayOfWeek.entries.toSet(), LocalTime.of(23, 0), LocalTime.of(7, 0)))
+        val list = listOf(work, home, sleepNights)
+        assertEquals(work.id, ModeTimeline.activeAt(at("10:00"), zone, list, pick = null, placeModeId = work.id)?.id)
+        assertEquals(sleepNights.id, ModeTimeline.activeAt(at("23:30"), zone, list, pick = null, placeModeId = home.id)?.id)
+        assertEquals(home.id, ModeTimeline.activeAt(at("10:00"), zone, list, ManualPick(home.id, at("12:00")), placeModeId = work.id)?.id)
+        assertNull(ModeTimeline.activeAt(at("10:00"), zone, list, pick = null, placeModeId = 99))
+    }
+
+    @Test
+    fun `a hand pick is weighed as if the phone stays at its place`() {
+        val workTillNoon = ManualPick(work.id, at("12:00"))
+        // Work by hand is stricter than no mode, but looser than Sleep at a place that calls for it.
+        assertEquals(Direction.TIGHTEN, ModeTimeline.switchDirection(at("10:00"), zone, modes, base, null, workTillNoon))
+        assertEquals(Direction.LOOSEN, ModeTimeline.switchDirection(at("10:00"), zone, modes, base, null, workTillNoon, placeModeId = sleep.id))
+        // Ending Work early at a place whose mode is Work too changes nothing that loosens.
+        assertEquals(Direction.TIGHTEN, ModeTimeline.switchDirection(at("10:00"), zone, modes, base, workTillNoon, null, placeModeId = work.id))
+    }
 }

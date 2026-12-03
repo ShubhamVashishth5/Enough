@@ -153,6 +153,42 @@ data class RemoveMode(val id: Long) : SettingChange {
     override val key: String get() = "mode:$id"
 }
 
+/**
+ * Adds (id 0) or edits a place: a centre, a radius in metres and the mode it turns on. [latitude] and
+ * [longitude] null keep an edited place where it is; a new one needs both. Moving a place or changing its
+ * radius always waits 24 hours; its mode is weighed against the one it replaces.
+ */
+@Serializable
+@SerialName("save_place")
+data class SavePlace(
+    val id: Long,
+    val name: String,
+    val modeId: Long,
+    val radiusMeters: Int,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+) : SettingChange {
+    /** New places are told apart by name, so adding two doesn't replace one with the other. */
+    override val key: String get() = if (id == 0L) "place:new:$name" else "place:$id"
+
+    /** As it goes into the event log: never coordinates, so the CSV export holds none. */
+    fun withoutCoordinates(): SavePlace = copy(latitude = null, longitude = null)
+}
+
+/** Removes a place; the away mode takes over there. Shares its key with [SavePlace], so it replaces a pending edit. */
+@Serializable
+@SerialName("remove_place")
+data class RemovePlace(val id: Long) : SettingChange {
+    override val key: String get() = "place:$id"
+}
+
+/** The mode while the phone is at none of its places; null for the main settings. */
+@Serializable
+@SerialName("set_away_mode")
+data class SetAwayMode(val modeId: Long?) : SettingChange {
+    override val key: String get() = "away_mode"
+}
+
 /** Switches the block on one feed (assets/feed_rules.json) on or off. */
 @Serializable
 @SerialName("set_feed_blocked")

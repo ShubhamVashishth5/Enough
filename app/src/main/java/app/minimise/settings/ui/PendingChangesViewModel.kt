@@ -11,6 +11,10 @@ import app.minimise.core.ui.ticker
 import app.minimise.feeds.domain.FeedRuleSource
 import app.minimise.keys.domain.KeyRepository
 import app.minimise.modes.domain.ModeRepository
+import app.minimise.places.domain.PlaceRepository
+import app.minimise.settings.domain.RemovePlace
+import app.minimise.settings.domain.SavePlace
+import app.minimise.settings.domain.SetAwayMode
 import app.minimise.settings.domain.SaveMode
 import app.minimise.settings.domain.SetManualMode
 import app.minimise.settings.domain.RemoveMode
@@ -88,6 +92,15 @@ sealed interface PendingDescription {
 
     data class FeedChange(val feedName: String, val blocked: Boolean) : PendingDescription
 
+    data class PlaceAdd(val name: String, val modeName: String) : PendingDescription
+
+    data class PlaceEdit(val name: String) : PendingDescription
+
+    data class PlaceRemove(val name: String) : PendingDescription
+
+    /** @property modeName null for the main settings. */
+    data class AwayModeChange(val modeName: String?) : PendingDescription
+
     /** Never pending in practice (a lock only tightens), but every change needs a description. */
     data object LockChange : PendingDescription
 
@@ -105,6 +118,7 @@ class PendingChangesViewModel @Inject constructor(
     scheduleRepository: ScheduleRepository,
     keyRepository: KeyRepository,
     modeRepository: ModeRepository,
+    placeRepository: PlaceRepository,
     feedRules: FeedRuleSource,
     private val settingsGuard: SettingsGuard,
     private val timeSource: TimeSource,
@@ -117,12 +131,14 @@ class PendingChangesViewModel @Inject constructor(
         scheduleRepository.schedules,
         keyRepository.keys,
         modeRepository.modes,
-    ) { apps, schedules, keys, modes ->
+        placeRepository.places,
+    ) { apps, schedules, keys, modes, places ->
         Names(
             apps = apps.associate { it.packageName to it.label },
             schedules = schedules.associate { it.id to it.name },
             keys = keys.associate { it.id to it.label },
             modes = modes.associate { it.id to it.name },
+            places = places.associate { it.id to it.name },
         )
     }
 
@@ -177,6 +193,13 @@ class PendingChangesViewModel @Inject constructor(
                     is SetEarnIt -> PendingDescription.EarnItChange(change.enabled)
                     is SetCalendarFocus -> PendingDescription.CalendarFocusChange(change.enabled)
                     is SetFeedBlocked -> PendingDescription.FeedChange(feedNames[change.feedId] ?: change.feedId, change.blocked)
+                    is SavePlace -> if (change.id == 0L) {
+                        PendingDescription.PlaceAdd(change.name, names.modes[change.modeId].orEmpty())
+                    } else {
+                        PendingDescription.PlaceEdit(names.places[change.id] ?: change.name)
+                    }
+                    is RemovePlace -> PendingDescription.PlaceRemove(names.places[change.id].orEmpty())
+                    is SetAwayMode -> PendingDescription.AwayModeChange(change.modeId?.let { names.modes[it] })
                 }
                 PendingItem(id = p.id, description = description, remaining = durationBetween(now, p.applyAt))
             },
@@ -192,6 +215,7 @@ class PendingChangesViewModel @Inject constructor(
         val schedules: Map<Long, String>,
         val keys: Map<Long, String>,
         val modes: Map<Long, String>,
+        val places: Map<Long, String>,
     )
 
     private companion object {

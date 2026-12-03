@@ -37,6 +37,7 @@ import app.minimise.core.ui.durationText
 import app.minimise.core.ui.timeText
 import app.minimise.core.ui.windowText
 import app.minimise.modes.domain.Mode
+import app.minimise.places.ui.placeStatusText
 import java.time.LocalTime
 
 @Composable
@@ -64,7 +65,7 @@ fun ModesRoute(onEdit: (Long) -> Unit, viewModel: ModesViewModel = hiltViewModel
                 ModeRow(
                     title = if (mode.id == state.activeId) stringResource(R.string.modes_now, mode.name) else mode.name,
                     summary = listOfNotNull(
-                        modeSummary(mode),
+                        modeSummary(mode, state.placeNames[mode.id].orEmpty()),
                         state.manualUntil?.takeIf { picked }?.let { stringResource(R.string.modes_until, timeText(it)) },
                         state.pendingEdits[mode.id]?.let { stringResource(R.string.schedule_changes_in, durationText(it)) },
                     ).joinToString("\n"),
@@ -78,7 +79,11 @@ fun ModesRoute(onEdit: (Long) -> Unit, viewModel: ModesViewModel = hiltViewModel
             TextButton(onClick = viewModel::onAddMode, modifier = Modifier.padding(top = 8.dp)) {
                 Text(stringResource(R.string.modes_add), style = MaterialTheme.typography.titleMedium)
             }
+            AwayRow(state.away, state.modes, onClick = viewModel::onChooseAway)
         }
+    }
+    if (state.away.choosing) {
+        AwayDialog(current = state.away.modeId, modes = state.modes, onPick = viewModel::onAwayPicked, onDismiss = viewModel::onAwayDismissed)
     }
     state.choosingEndFor?.let { mode ->
         ModeEndDialog(
@@ -134,11 +139,56 @@ private fun ModeRow(
 }
 
 @Composable
-private fun modeSummary(mode: Mode): String {
+private fun modeSummary(mode: Mode, places: List<String>): String {
     val budget = stringResource(R.string.modes_budget, mode.values.budget.inWholeMinutes)
     val schedule = mode.schedule?.let { windowText(it) } ?: stringResource(R.string.modes_no_schedule)
     val apps = mode.values.allowlist?.let { pluralStringResource(R.plurals.modes_only_apps, it.size, it.size) }
-    return listOfNotNull(budget, schedule, apps).joinToString(" · ")
+    val at = places.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.modes_at_places, it.joinToString(", ")) }
+    return listOfNotNull(budget, schedule, at, apps).joinToString(" · ")
+}
+
+/** The mode while the phone is at none of its places, and where it is now. */
+@Composable
+private fun AwayRow(away: AwayState, modes: List<Mode>, onClick: () -> Unit) {
+    fun nameOf(id: Long?): String? = id?.let { modes.firstOrNull { mode -> mode.id == it }?.name }
+    val main = stringResource(R.string.places_away_main)
+    val summary = listOfNotNull(
+        nameOf(away.modeId) ?: main,
+        away.pending?.let { (id, remaining) -> stringResource(R.string.modes_switch_pending, nameOf(id) ?: main, durationText(remaining)) },
+        if (away.anyPlaces) placeStatusText(away.where, away.lastCheck) else stringResource(R.string.places_away_none_yet),
+    ).joinToString("\n")
+    SettingsRow(title = stringResource(R.string.places_away), summary = summary, onClick = onClick, modifier = Modifier.padding(top = 8.dp))
+}
+
+@Composable
+private fun AwayDialog(current: Long?, modes: List<Mode>, onPick: (Long?) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.places_away)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    text = stringResource(R.string.places_away_explainer),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                val choices = listOf<Pair<Long?, String>>(null to stringResource(R.string.places_away_main)) + modes.map { it.id to it.name }
+                choices.forEach { (id, name) ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(selected = id == current, onClick = { onPick(id) }, role = Role.RadioButton),
+                    ) {
+                        RadioButton(selected = id == current, onClick = null)
+                        Text(name, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.swap_cancel)) } },
+    )
 }
 
 /** Until when [mode] stays on: a few hours, the day's reset, or a time picked on the clock. */

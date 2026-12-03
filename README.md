@@ -79,6 +79,10 @@ rough location.
   modes (Work, Study, Home, Sleep and your own, each turned on until a time you choose or on a schedule),
   wind-down at bedtime, focus sessions (including ones started by calendar events with "focus" in the
   title), and a notification digest three times a day.
+- **Places.** Give a mode places, such as home or the office: open the mode and choose *Add where I am
+  now*, then a radius from 100 m to 1 km. One more mode can cover being at none of them, such as a
+  commute. Enough checks where you are each time home is shown, never in the background; a schedule or a
+  mode turned on by hand comes first. Moving a place or widening it waits 24 hours, like anything looser.
 - **Commitment.** Lock every setting for 7, 30 or 90 days. Skip a 24-hour wait only with a code a friend
   keeps, by typing out a 300-character passage, or with an NFC sticker or printed QR code you leave in
   another room. An uninstall guard and a clock that ignores the phone's date being changed. An app you
@@ -134,6 +138,7 @@ apps) or **home screen only**.
 | Unrestricted battery | Stops the system pausing the service, which would switch protection off. |
 | Notification access | The digest: holds non-urgent notifications and releases them at 9:00, 14:00 and 20:00. Also what's playing on home, since Android shows other apps' media sessions only to an app with notification access. |
 | Approximate location and internet | Home's weather and air quality lines, off by default. See below. |
+| Precise location | Places, asked for when you add the first one. Read only while home is on screen, so never in the background. Places stay in the app: they aren't in the event log, the CSV export or a backup, and they're never sent anywhere. |
 | Expand status bar | Swipe down on home for notifications, when the accessibility service is off. |
 | Request delete packages | Uninstall from a long-press on an app. Android still asks you to confirm. |
 | Post notifications | The digest summary and the weekly report. |

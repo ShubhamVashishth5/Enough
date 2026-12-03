@@ -3,6 +3,7 @@ package app.minimise.core.prefs
 import app.minimise.core.Defaults
 import app.minimise.display.domain.GrayscaleMode
 import app.minimise.launcher.domain.Shortcut
+import app.minimise.places.domain.PlaceFix
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -38,6 +39,13 @@ data class Settings(
     val manualModeId: Long? = null,
     /** When the hand-picked mode hands back to the schedules; null for a pick that lasts until changed. */
     val manualModeUntil: Instant? = null,
+    /**
+     * The mode while the phone is at none of its places; null for the main settings. A rule: it changes
+     * only through SettingsGuard.
+     */
+    val awayModeId: Long? = null,
+    /** Where the last location reading put the phone, and when. Written only by PlaceTracker. */
+    val placeFix: PlaceFix? = null,
     /** Apps that open during focus sessions; null means the Tool apps on the home screen. */
     val focusAllowlist: Set<String>? = null,
     /** Hold notifications for the digest. Off until the user turns it on. */

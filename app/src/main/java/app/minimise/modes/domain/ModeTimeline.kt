@@ -20,11 +20,16 @@ object ModeTimeline {
     /** How far ahead a switch is weighed at most: a pick of up to a day, then a whole week of schedules. */
     private const val HORIZON_DAYS = 8L
 
-    /** The hand-picked mode while it lasts, else the first mode whose schedule is on, else none. */
-    fun activeAt(at: Instant, zone: ZoneId, modes: List<Mode>, pick: ManualPick?): Mode? {
+    /**
+     * The hand-picked mode while it lasts, else the first mode whose schedule is on, else the mode the
+     * phone's place calls for ([placeModeId]: its place's, or the away mode), else none. A schedule beats a
+     * place, so Sleep at 23:00 wins over being at home.
+     */
+    fun activeAt(at: Instant, zone: ZoneId, modes: List<Mode>, pick: ManualPick?, placeModeId: Long? = null): Mode? {
         if (pick != null && pick.lastsAt(at)) modes.firstOrNull { it.id == pick.modeId }?.let { return it }
         val local = at.atZone(zone).toLocalDateTime()
-        return modes.firstOrNull { it.schedule?.isActive(local) == true }
+        modes.firstOrNull { it.schedule?.isActive(local) == true }?.let { return it }
+        return placeModeId?.let { id -> modes.firstOrNull { it.id == id } }
     }
 
     /**
@@ -32,7 +37,8 @@ object ModeTimeline {
      * minute from [now] until both have handed back to the schedules. Stricter or the same throughout is
      * tightening; looser at any moment is loosening. So picking a stricter mode that ends sooner than
      * the one on now can loosen, and so can picking a mode that would cover a stricter scheduled one.
-     * Null when nothing would change.
+     * The place's mode ([placeModeId]) is weighed as if the phone stays where it is. Null when nothing
+     * would change.
      */
     fun switchDirection(
         now: Instant,
@@ -41,6 +47,7 @@ object ModeTimeline {
         base: ModeValues,
         from: ManualPick?,
         to: ManualPick?,
+        placeModeId: Long? = null,
     ): Direction? {
         val before = from?.takeIf { it.lastsAt(now) }
         val after = to?.takeIf { it.lastsAt(now) }
@@ -59,8 +66,8 @@ object ModeTimeline {
         // Values only change when the mode in force does, so each pair of modes is compared once.
         val seen = mutableMapOf<Pair<Long?, Long?>, Strictness>()
         val loosens = samples.any { at ->
-            val a = activeAt(at, zone, modes, before)
-            val b = activeAt(at, zone, modes, after)
+            val a = activeAt(at, zone, modes, before, placeModeId)
+            val b = activeAt(at, zone, modes, after, placeModeId)
             val strictness = seen.getOrPut(a?.id to b?.id) { compare(a?.values ?: base, b?.values ?: base) }
             strictness == Strictness.LOOSER || strictness == Strictness.MIXED
         }

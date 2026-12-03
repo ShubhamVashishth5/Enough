@@ -11,6 +11,8 @@ class FakeActiveMode(var mode: Mode? = null) : ActiveModeProvider {
 
     override suspend fun active(): Mode? = mode
 
+    override suspend fun placeModeId(): Long? = null
+
     override suspend fun values(): ModeValues = mode?.values ?: base
 
     override suspend fun baseValues(): ModeValues = base

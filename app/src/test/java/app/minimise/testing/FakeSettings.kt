@@ -26,6 +26,9 @@ import app.minimise.settings.domain.LockPeriod
 import app.minimise.settings.domain.SetFirstHourRule
 import app.minimise.settings.domain.SetOpenLimit
 import app.minimise.settings.domain.RemoveMode
+import app.minimise.settings.domain.RemovePlace
+import app.minimise.settings.domain.SavePlace
+import app.minimise.settings.domain.SetAwayMode
 import app.minimise.settings.domain.SetBreatheWait
 import app.minimise.settings.domain.breatheWaitChangeDirection
 import app.minimise.settings.domain.SetVaultWait
@@ -57,6 +60,7 @@ class FakeSettingsTarget : SettingsTarget {
     var firstHour = false
     val keys = mutableMapOf<Long, AddKey>()
     var manualModeId: Long? = null
+    var awayModeId: Long? = null
     val blockedFeeds = mutableSetOf<String>()
     var lockedUntil: Instant? = null
     var taperFloor: Int? = null
@@ -86,6 +90,9 @@ class FakeSettingsTarget : SettingsTarget {
         is SetEarnIt -> switchDirection(!earnIt, !change.enabled)
         is SetCalendarFocus -> switchDirection(calendarFocus, change.enabled)
         is StartLock -> if (change.untilEpochMillis > (lockedUntil?.toEpochMilli() ?: Long.MIN_VALUE)) Direction.TIGHTEN else null
+        is SavePlace -> if (change.id == 0L) Direction.TIGHTEN else Direction.LOOSEN
+        is RemovePlace -> Direction.LOOSEN
+        is SetAwayMode -> if (change.modeId == awayModeId) null else Direction.TIGHTEN
     }
 
     override suspend fun apply(change: SettingChange) {
@@ -110,6 +117,9 @@ class FakeSettingsTarget : SettingsTarget {
             is SetEarnIt -> earnIt = change.enabled
             is SetCalendarFocus -> calendarFocus = change.enabled
             is StartLock -> lockedUntil = Instant.ofEpochMilli(change.untilEpochMillis)
+            is SavePlace -> Unit
+            is RemovePlace -> Unit
+            is SetAwayMode -> awayModeId = change.modeId
         }
     }
 

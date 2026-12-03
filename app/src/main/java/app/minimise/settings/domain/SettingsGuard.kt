@@ -47,7 +47,11 @@ class SettingsGuard @Inject constructor(
     /** The end of the lock period in force now, or null. */
     suspend fun lockedUntil(): Instant? = lockPeriod.lockedUntil()?.takeIf { it.isAfter(timeSource.now()) }
 
-    suspend fun request(change: SettingChange): GuardResult = mutex.withLock {
+    /**
+     * @param source where the request came from, when not a settings screen (a mode sticker); it goes in
+     * the SETTING_CHANGED event of a change that applies now.
+     */
+    suspend fun request(change: SettingChange, source: String? = null): GuardResult = mutex.withLock {
         applyDueLocked()
         val direction = target.direction(change)
         if (direction == Direction.LOOSEN) lockedUntil()?.let { return@withLock refuse(it) }
@@ -57,7 +61,7 @@ class SettingsGuard @Inject constructor(
         when (direction) {
             null -> GuardResult.AppliedNow
             Direction.TIGHTEN -> {
-                applyLocked(change, Direction.TIGHTEN)
+                applyLocked(change, Direction.TIGHTEN, source = source)
                 GuardResult.AppliedNow
             }
             Direction.LOOSEN -> {
@@ -76,11 +80,11 @@ class SettingsGuard @Inject constructor(
      * Applies a waiting loosen now, skipping the rest of its wait. Only call once [method] (a friend
      * code, typing penance or a physical key) has been passed. Refused during a lock period.
      */
-    suspend fun applyNow(pendingId: Long, method: UnlockMethodId): GuardResult = mutex.withLock {
+    suspend fun applyNow(pendingId: Long, method: UnlockMethodId, source: String? = null): GuardResult = mutex.withLock {
         lockedUntil()?.let { return@withLock refuse(it) }
         val pending = store.all().firstOrNull { it.id == pendingId } ?: return@withLock GuardResult.AppliedNow
         store.remove(pending.id)
-        target.direction(pending.change)?.let { applyLocked(pending.change, it, method) }
+        target.direction(pending.change)?.let { applyLocked(pending.change, it, method, source) }
         GuardResult.AppliedNow
     }
 
@@ -111,8 +115,9 @@ class SettingsGuard @Inject constructor(
     private fun refuse(until: Instant): GuardResult.Refused =
         GuardResult.Refused(GuardResult.LOCKED, until).also { _refusals.tryEmit(it) }
 
-    private suspend fun applyLocked(change: SettingChange, direction: Direction, method: UnlockMethodId? = null) {
+    private suspend fun applyLocked(change: SettingChange, direction: Direction, method: UnlockMethodId? = null, source: String? = null) {
         target.apply(change)
+        val logged = if (change is SavePlace) change.withoutCoordinates() else change
         eventLog.log(
             Event(
                 type = EventType.SETTING_CHANGED,
@@ -125,7 +130,8 @@ class SettingsGuard @Inject constructor(
                 data = buildJsonObject {
                     put("direction", direction.name)
                     method?.let { put("method", it.name) }
-                    put("change", Json.encodeToJsonElement(SettingChange.serializer(), change))
+                    source?.let { put("source", it) }
+                    put("change", Json.encodeToJsonElement(SettingChange.serializer(), logged))
                 }.toString(),
             ),
         )

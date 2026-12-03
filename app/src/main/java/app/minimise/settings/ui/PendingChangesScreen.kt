@@ -130,4 +130,9 @@ private fun describe(description: PendingDescription): String = when (descriptio
     is PendingDescription.EarnItChange -> stringResource(if (description.enabled) R.string.pending_earn_it_on else R.string.pending_earn_it_off)
     is PendingDescription.FeedChange ->
         stringResource(if (description.blocked) R.string.pending_feed_on else R.string.pending_feed_off, description.feedName)
+    is PendingDescription.PlaceAdd -> stringResource(R.string.pending_place_added, description.name, description.modeName)
+    is PendingDescription.PlaceEdit -> stringResource(R.string.pending_place_edit, description.name)
+    is PendingDescription.PlaceRemove -> stringResource(R.string.pending_place_removed, description.name)
+    is PendingDescription.AwayModeChange ->
+        stringResource(R.string.pending_away_mode, description.modeName ?: stringResource(R.string.places_away_main))
 }

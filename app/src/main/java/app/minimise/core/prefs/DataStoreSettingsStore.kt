@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import app.minimise.display.domain.GrayscaleMode
 import app.minimise.launcher.domain.ShortcutCodec
+import app.minimise.places.domain.PlaceFix
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
@@ -58,6 +59,9 @@ class DataStoreSettingsStore @Inject constructor(
             firstHourRule = this[Keys.FIRST_HOUR_RULE] ?: defaults.firstHourRule,
             manualModeId = this[Keys.MANUAL_MODE_ID],
             manualModeUntil = this[Keys.MANUAL_MODE_UNTIL_MILLIS]?.let(Instant::ofEpochMilli),
+            awayModeId = this[Keys.AWAY_MODE_ID],
+            // No place id with a time means the phone was at none of its places.
+            placeFix = this[Keys.PLACE_FIX_AT_MILLIS]?.let { PlaceFix(this[Keys.PLACE_FIX_ID], Instant.ofEpochMilli(it)) },
             focusAllowlist = this[Keys.FOCUS_ALLOWLIST],
             digestEnabled = this[Keys.DIGEST_ENABLED] ?: defaults.digestEnabled,
             digestExempt = this[Keys.DIGEST_EXEMPT] ?: defaults.digestExempt,
@@ -124,6 +128,9 @@ class DataStoreSettingsStore @Inject constructor(
         settings.tightenAnsweredDay?.let { this[Keys.TIGHTEN_ANSWERED_EPOCH_DAY] = it.toEpochDay() } ?: remove(Keys.TIGHTEN_ANSWERED_EPOCH_DAY)
         settings.manualModeId?.let { this[Keys.MANUAL_MODE_ID] = it } ?: remove(Keys.MANUAL_MODE_ID)
         settings.manualModeUntil?.let { this[Keys.MANUAL_MODE_UNTIL_MILLIS] = it.toEpochMilli() } ?: remove(Keys.MANUAL_MODE_UNTIL_MILLIS)
+        settings.awayModeId?.let { this[Keys.AWAY_MODE_ID] = it } ?: remove(Keys.AWAY_MODE_ID)
+        settings.placeFix?.let { this[Keys.PLACE_FIX_AT_MILLIS] = it.confirmedAt.toEpochMilli() } ?: remove(Keys.PLACE_FIX_AT_MILLIS)
+        settings.placeFix?.placeId?.let { this[Keys.PLACE_FIX_ID] = it } ?: remove(Keys.PLACE_FIX_ID)
         settings.focusAllowlist?.let { this[Keys.FOCUS_ALLOWLIST] = it } ?: remove(Keys.FOCUS_ALLOWLIST)
         settings.savedColourCorrection?.let { this[Keys.SAVED_COLOUR_CORRECTION] = it.joinToString(",") }
             ?: remove(Keys.SAVED_COLOUR_CORRECTION)
@@ -164,6 +171,9 @@ class DataStoreSettingsStore @Inject constructor(
         val FOCUS_ALLOWLIST = stringSetPreferencesKey("focus_allowlist")
         val MANUAL_MODE_ID = longPreferencesKey("manual_mode_id")
         val MANUAL_MODE_UNTIL_MILLIS = longPreferencesKey("manual_mode_until_millis")
+        val AWAY_MODE_ID = longPreferencesKey("away_mode_id")
+        val PLACE_FIX_ID = longPreferencesKey("place_fix_id")
+        val PLACE_FIX_AT_MILLIS = longPreferencesKey("place_fix_at_millis")
         val DIGEST_ENABLED = booleanPreferencesKey("digest_enabled")
         val DIGEST_EXEMPT = stringSetPreferencesKey("digest_exempt")
         val BLOCKED_FEEDS = stringSetPreferencesKey("blocked_feeds")
