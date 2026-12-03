@@ -49,10 +49,11 @@ Opens from home reach the gate directly, as before. Opens from anywhere else rea
 | `BackupCodec` | Domain class, versioned JSON | 4.4 | Turns settings, rules, lists and key hashes into one file and back. Import goes through `SettingsGuard` |
 | `PauseVariant` | Registry keyed by `PauseVariantId`, like `UnlockMethod` | 5.4 | Breathing, one-line note, small sum, name the task. The pause screen shows whichever the rotation picks |
 | `PlaceTracker` | Domain class feeding `ActiveModeProvider`, with readings from `DeviceLocation` | 5.3 | Decides which saved place the phone is at, from a reading taken when home is shown. A mode can have places, and one mode can cover being at none of them |
+| `ModeStickerActivity` | Thin adapter with no screen of its own | 6.8 | Receives a tapped mode sticker, checks its ID and makes the same hand pick as the Modes screen |
 
 New event types: `PROTECTION_CHANGED`, `INTENTION_MET`, `INTENTION_MISSED`, `PLACE_CHANGED`, `PHONE_DOWN`, `RESET_STARTED`, `RESET_ENDED`. The pause variant shown goes in the `data` of `GATE_SHOWN`, so no new type is needed for it.
 
-New tables: `vip_contacts` (5.1) and `places` (5.3). Everything else is either an event or a scalar in `SettingsStore`.
+New tables: `vip_contacts` (5.1), `places` (5.3) and `mode_stickers` (6.8). Everything else is either an event or a scalar in `SettingsStore`.
 
 One rule for the new producer: only one of the two foreground sources runs at a time. The accessibility service wins whenever it's on, so spans are never counted twice.
 
@@ -246,6 +247,20 @@ Phase 6 is optional work, each step independent. 6.1 has the strongest evidence 
 
 **Done when:** on a phone with Shizuku running, grayscale is granted without a computer.
 
+### 6.8 Mode stickers
+
+- `mode_stickers` table: label, the SHA-256 of the sticker's ID (as for the physical key), a mode and a length. The lengths are the choices of the "until when?" dialog: until a time, for a number of hours, or until the day resets. `// TODO(question): once 5.3 is built, also "until I leave this place"?`
+- Pairing writes an NDEF message to the sticker: a record of a MIME type only Enough handles, plus an Android Application Record for `app.minimise`. Android then opens Enough when the sticker is tapped on any screen. Stickers have to be writable; the common NTAG ones are.
+- Don't read stickers with reader mode on home, as `KeyCheck` does for the key: reader mode stops the phone acting as a card, so tap-to-pay would fail while home is shown.
+- `ModeStickerActivity` handles `ACTION_NDEF_DISCOVERED`, hashes the tag's ID from the intent and looks it up. An unknown ID does nothing, so the record copied onto another sticker doesn't work.
+- A tap makes the same `SetManualMode` change as picking the mode by hand, through `SettingsGuard`. A stricter mode applies at once; a looser one goes to Pending changes like any looser pick. One line confirms it: "Work until 18:00", or "Work is looser, so it starts in 24 hours".
+- Tapping a sticker whose mode is already on shows how long it has left. It ends the mode early only when the sticker is also the physical key: the key can already skip the 24-hour wait, so this is that skip in one tap. During a lock period it can't, as `SettingsGuard.applyNow` refuses then.
+- Pairing and removing mode stickers isn't a guarded setting: a sticker only does what a hand pick can. The power to end a mode comes from the key, which is guarded already.
+- The `SETTING_CHANGED` event's `data` says the change came from a sticker, so no new event type is needed. Backups carry mode stickers with the key hashes.
+- Phones without NFC hide the feature, like the NFC key.
+
+**Done when:** a sticker paired with Work for 2 hours, tapped over another app, opens Enough and starts Work at once; tapping it again shows the time left; the same record written onto another sticker does nothing; with the sticker also paired as the physical key, a second tap ends Work at once, and during a lock period it doesn't.
+
 ## Device checklist additions
 
 Add these to the first plan's checklist once the step they test has shipped, and run the whole list after every step as before.
@@ -260,3 +275,4 @@ Add these to the first plan's checklist once the step they test has shipped, and
 - [ ] (5.3) Turn location off, or "Use precise location" off, at a place: its mode stays, and Places says why it can't check.
 - [ ] (5.4) Rotate the phone on each pause variant: the typed answer and the countdown survive.
 - [ ] (6.6) Network brake on: a Vault app loads inside a time box and stops loading within a few seconds of the box ending.
+- [ ] (6.8) With home showing, tap a mode sticker, then pay at a card terminal: both work.

@@ -51,7 +51,7 @@ Two findings shape this plan. Friction works, but use rebounds quickly whenever 
 
 ## New features
 
-Nineteen features in six groups. One is a Must: a gate that works without accessibility. The rest are independent, so build them in priority order and drop any that don't earn their place. The Step column points to the [Beyond Implementation Plan](Minimisation%20Machine%20—%20Beyond%20Implementation%20Plan.md).
+Twenty features in six groups. One is a Must: a gate that works without accessibility. The rest are independent, so build them in priority order and drop any that don't earn their place. The Step column points to the [Beyond Implementation Plan](Minimisation%20Machine%20—%20Beyond%20Implementation%20Plan.md).
 
 ### Keep the gate working
 
@@ -101,6 +101,7 @@ Nineteen features in six groups. One is a Must: a gate that works without access
 | Translations and TalkBack | Plural forms, translations from contributors, and a launcher that works with a screen reader | A launcher replaces the home screen for everyone who installs it | Should | 4.5 |
 | Quick Settings tiles | Tiles for quick capture and for starting a focus session | Capture and focus from anywhere, without opening an app | Could | 6.5 |
 | Grayscale through Shizuku | Grant the grayscale permission on the phone through Shizuku, with no computer | The draft named Shizuku as the other way to grant it | Could | 6.7 |
+| Mode stickers | Tap an NFC sticker to start a mode for a set time: one on the desk for Work, one by the bed for Sleep. A sticker can start a mode but not end it early, unless it's also the physical key | Brick sells tap-on, tap-off blocking as an NFC puck. A sticker ties the switch to a spot, and starting a mode no longer means opening Settings, which is itself a reason to pick up the phone | Could | 6.8 |
 
 ## Left out
 
@@ -112,7 +113,7 @@ These came up in the research and failed a filter. They can come back if the fil
 | Conversational reflection with a language model | one sec | 1 | Needs a server, or Google's on-device model, which comes through Play Services |
 | Earning minutes per pushup or chore | Clearspace, Jomo | 3 | Makes Vault minutes a reward. Earn-it already exists and stays off by default |
 | Scores, streaks and leaderboards | Common in the category | 3 | The draft rules out any social or score layer |
-| Our own Bluetooth puck | Halo, Brick Night | 2 | Hardware to make and ship. A Bluetooth device the user already owns would do the same, if Bluetooth places come in (see Open questions) |
+| Our own Bluetooth puck | Halo, Brick Night | 2 | Hardware to make and ship. A mode sticker by the bed (6.8) does the bedroom version for the price of a sticker |
 | Places tracked in the background | The draft | 5 | Needs "Allow all the time" location, which is heavy on battery and hard to justify in Play review. Places are checked only when home is shown, which needs location only while Enough is in use |
 | Home screen widgets | Other launchers | 3 | The draft rules out anything that rewards a glance |
 | Sync or a web dashboard | StayFree | 1 | Needs the network and an account |
@@ -126,7 +127,8 @@ These came up in the research and failed a filter. They can come back if the fil
 - [ ] **Two-week reset overrides.** Allow emergency passes during the reset, or only a friend code?
 - [ ] **Check-back frequency.** After every time box, or one in three, so it doesn't nag?
 - [ ] **Network brake and real VPNs.** Offer it only when no other VPN is set up, or let the user choose which one wins?
-- [ ] **Wi-Fi and Bluetooth as places?** Both would help indoors, in the car and in the bedroom. But any phone hotspot can take a Wi-Fi network's name, and switching Bluetooth off ends a connection in one tap, so neither is safe evidence of where the phone is. Left out of 5.3 until there's an answer.
+- [ ] **Wi-Fi and Bluetooth as places?** Wi-Fi would help indoors and Bluetooth in the car; mode stickers (6.8) cover rooms such as the bedroom. But any phone hotspot can take a Wi-Fi network's name, and switching Bluetooth off ends a connection in one tap, so neither is safe evidence of where the phone is. Left out of 5.3 until there's an answer.
+- [ ] **Places and mode stickers, or one of them?** Each adds a way to switch modes. Switch modes by hand for a week first: if switching is often forgotten, Places (5.3) earns its rules; if not, mode stickers (6.8) or neither may be enough.
 
 ## Sources
 
