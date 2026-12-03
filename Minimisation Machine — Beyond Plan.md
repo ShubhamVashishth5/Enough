@@ -68,7 +68,7 @@ Nineteen features in six groups. One is a Must: a gate that works without access
 | --- | --- | --- | --- | --- |
 | VIP contacts | Messages from chosen people skip the digest and arrive at once, like calls | In the draft. Without it, people exempt a whole messaging app, which lets everyone through | Should | 5.1 |
 | Torch gesture | A gesture on home turns the torch on and off | In the draft's quick tools | Should | 5.2 |
-| Zones | A mode switches on while the phone is connected to a chosen Bluetooth device (car, bedroom speaker) or, with location permission, a Wi-Fi network | In the draft. Halo and Brick Night sell the bedroom version as hardware | Should | 5.3 |
+| Places | A mode switches on at places the user saves, such as home, the office or the library, and one mode can cover everywhere else, such as a commute. A place is a point and a radius, checked whenever home is shown, so it needs no background location | In the draft. Schedules assume a fixed week; places follow the day as it goes, including days working from home or late at the office | Should | 5.3 |
 
 ### A pause that keeps working
 
@@ -112,8 +112,8 @@ These came up in the research and failed a filter. They can come back if the fil
 | Conversational reflection with a language model | one sec | 1 | Needs a server, or Google's on-device model, which comes through Play Services |
 | Earning minutes per pushup or chore | Clearspace, Jomo | 3 | Makes Vault minutes a reward. Earn-it already exists and stays off by default |
 | Scores, streaks and leaderboards | Common in the category | 3 | The draft rules out any social or score layer |
-| Our own Bluetooth puck | Halo, Brick Night | 2 | Hardware to make and ship. Zones reach the same result with a device the user already owns |
-| Modes by GPS location | The draft | 5 | Needs background location, which is heavy on battery and hard to justify in Play review. Wi-Fi and Bluetooth zones cover home, office and bedroom |
+| Our own Bluetooth puck | Halo, Brick Night | 2 | Hardware to make and ship. A Bluetooth device the user already owns would do the same, if Bluetooth places come in (see Open questions) |
+| Places tracked in the background | The draft | 5 | Needs "Allow all the time" location, which is heavy on battery and hard to justify in Play review. Places are checked only when home is shown, which needs location only while Enough is in use |
 | Home screen widgets | Other launchers | 3 | The draft rules out anything that rewards a glance |
 | Sync or a web dashboard | StayFree | 1 | Needs the network and an account |
 | iPhone version | The draft | 5 | iOS allows no custom launcher, and blocking needs Apple's Family Controls entitlement |
@@ -126,6 +126,7 @@ These came up in the research and failed a filter. They can come back if the fil
 - [ ] **Two-week reset overrides.** Allow emergency passes during the reset, or only a friend code?
 - [ ] **Check-back frequency.** After every time box, or one in three, so it doesn't nag?
 - [ ] **Network brake and real VPNs.** Offer it only when no other VPN is set up, or let the user choose which one wins?
+- [ ] **Wi-Fi and Bluetooth as places?** Both would help indoors, in the car and in the bedroom. But any phone hotspot can take a Wi-Fi network's name, and switching Bluetooth off ends a connection in one tap, so neither is safe evidence of where the phone is. Left out of 5.3 until there's an answer.
 
 ## Sources
 
