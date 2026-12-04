@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -76,10 +77,13 @@ class FriendKeyViewModel @Inject constructor(
         codes.unused,
         settingsGuard.pending,
         local,
-        ticker(REFRESH),
+        // Applies a pairing whose wait is over while the screen is open, as the other settings screens do.
+        ticker(REFRESH).onEach { settingsGuard.applyDue() },
     ) { paired, codesLeft, pending, local, _ ->
         val waiting = pending.firstOrNull { it.change is SetFriendKey }
         local.copy(
+            // Once its wait is over (or skipped on Apply now), the overview says it's set up.
+            result = local.result.takeUnless { it is FriendKeyResult.Waiting && pending.none { p -> p.id == it.pendingId } },
             paired = paired,
             codesLeft = if (paired) 0 else codesLeft,
             waitingId = waiting?.id,
