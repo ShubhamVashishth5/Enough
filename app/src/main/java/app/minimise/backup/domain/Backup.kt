@@ -9,7 +9,8 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Every setting in one file, for moving to a new phone. The event log isn't in it; that's the CSV
- * export. Keys and friend codes are there only as the hashes the app keeps. Field names are part of the
+ * export. Physical keys are there only as the hashes the app keeps; the friend key isn't there at all,
+ * as its secret is the key itself. Field names are part of the
  * file format: add fields with defaults, never rename one, and bump [BackupCodec.VERSION] when an old
  * app couldn't read the new file correctly.
  *
@@ -40,6 +41,7 @@ data class Backup(
     val manualModeUntilMillis: Long? = null,
     val schedules: List<Schedule> = emptyList(),
     val keys: List<Key> = emptyList(),
+    /** Written by earlier versions, and no longer read: friend codes aren't restored from a file. */
     val friendCodeHashes: List<String> = emptyList(),
     /** Mode stickers, kept like keys as the hash of each one's ID. Missing from files made before 0.7, which leave this phone's alone. */
     val modeStickers: List<ModeSticker>? = null,

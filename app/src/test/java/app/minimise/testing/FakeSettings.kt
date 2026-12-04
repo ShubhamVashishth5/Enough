@@ -6,6 +6,11 @@ import app.minimise.settings.domain.PendingChange
 import app.minimise.settings.domain.PendingChangeStore
 import app.minimise.settings.domain.SetAppKind
 import app.minimise.settings.domain.AddKey
+import app.minimise.settings.domain.RemoveFriendKey
+import app.minimise.settings.domain.SetFriendKey
+import app.minimise.settings.domain.addKeyDirection
+import app.minimise.settings.domain.removeFriendKeyDirection
+import app.minimise.settings.domain.setFriendKeyDirection
 import app.minimise.settings.domain.RemoveKey
 import app.minimise.settings.domain.RemoveSchedule
 import app.minimise.settings.domain.SaveMode
@@ -59,6 +64,10 @@ class FakeSettingsTarget : SettingsTarget {
     val schedules = mutableMapOf<Long, SaveSchedule>()
     var firstHour = false
     val keys = mutableMapOf<Long, AddKey>()
+
+    /** The paired friend's authenticator, and new ones not paired yet. */
+    var friendKey: Long? = null
+    val waitingAuthenticators = mutableSetOf<Long>()
     var manualModeId: Long? = null
     var awayModeId: Long? = null
     val blockedFeeds = mutableSetOf<String>()
@@ -80,7 +89,9 @@ class FakeSettingsTarget : SettingsTarget {
         }
         is RemoveSchedule -> if (change.id in schedules) Direction.LOOSEN else null
         is SetFirstHourRule -> switchDirection(firstHour, change.enabled)
-        is AddKey -> if (keys.values.any { it.secretHash == change.secretHash }) null else Direction.TIGHTEN
+        is AddKey -> addKeyDirection(alreadyPaired = keys.values.any { it.secretHash == change.secretHash })
+        is SetFriendKey -> setFriendKeyDirection(waiting = change.authenticatorId in waitingAuthenticators)
+        is RemoveFriendKey -> removeFriendKeyDirection(exists = friendKey != null)
         is RemoveKey -> if (change.id in keys) Direction.LOOSEN else null
         is SetManualMode -> if (change.modeId == manualModeId) null else Direction.TIGHTEN
         is SaveMode -> Direction.LOOSEN
@@ -109,6 +120,14 @@ class FakeSettingsTarget : SettingsTarget {
             is SetFirstHourRule -> firstHour = change.enabled
             is AddKey -> keys[keys.size + 1L] = change
             is RemoveKey -> keys.remove(change.id)
+            is SetFriendKey -> {
+                waitingAuthenticators.clear()
+                friendKey = change.authenticatorId
+            }
+            is RemoveFriendKey -> {
+                waitingAuthenticators.clear()
+                friendKey = null
+            }
             is SetManualMode -> manualModeId = change.modeId
             is SaveMode -> Unit
             is RemoveMode -> Unit

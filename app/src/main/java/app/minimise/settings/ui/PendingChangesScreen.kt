@@ -112,6 +112,8 @@ private fun describe(description: PendingDescription): String = when (descriptio
         stringResource(if (description.enabled) R.string.pending_first_hour_on else R.string.pending_first_hour_off)
     is PendingDescription.KeyChange ->
         stringResource(if (description.removed) R.string.pending_key_removed else R.string.pending_key_added, description.label)
+    is PendingDescription.FriendKeyChange ->
+        stringResource(if (description.removed) R.string.pending_friend_key_removed else R.string.pending_friend_key_added)
     is PendingDescription.ModeSwitch -> {
         val name = description.modeName ?: stringResource(R.string.modes_follow)
         description.until

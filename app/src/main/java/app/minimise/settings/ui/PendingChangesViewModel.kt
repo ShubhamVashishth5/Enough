@@ -21,7 +21,9 @@ import app.minimise.settings.domain.RemoveMode
 import app.minimise.settings.domain.SetBreatheWait
 import app.minimise.schedules.domain.ScheduleRepository
 import app.minimise.settings.domain.AddKey
+import app.minimise.settings.domain.RemoveFriendKey
 import app.minimise.settings.domain.RemoveKey
+import app.minimise.settings.domain.SetFriendKey
 import app.minimise.settings.domain.RemoveSchedule
 import app.minimise.settings.domain.SaveSchedule
 import app.minimise.settings.domain.SetAppKind
@@ -80,6 +82,9 @@ sealed interface PendingDescription {
     data class FirstHourChange(val enabled: Boolean) : PendingDescription
 
     data class KeyChange(val label: String, val removed: Boolean) : PendingDescription
+
+    /** @property removed true only for a removal, which is never pending in practice (it only tightens). */
+    data class FriendKeyChange(val removed: Boolean) : PendingDescription
 
     /** @property modeName null for "follow schedules". @property until when the picked mode would end. */
     data class ModeSwitch(val modeName: String?, val until: LocalDateTime? = null) : PendingDescription
@@ -169,6 +174,8 @@ class PendingChangesViewModel @Inject constructor(
                     is SetFirstHourRule -> PendingDescription.FirstHourChange(change.enabled)
                     is AddKey -> PendingDescription.KeyChange(change.label, removed = false)
                     is RemoveKey -> PendingDescription.KeyChange(names.keys[change.id].orEmpty(), removed = true)
+                    is SetFriendKey -> PendingDescription.FriendKeyChange(removed = false)
+                    RemoveFriendKey -> PendingDescription.FriendKeyChange(removed = true)
                     is SetBreatheWait -> PendingDescription.BreatheWaitChange(
                         appLabel = labels[change.packageName] ?: change.packageName,
                         seconds = change.seconds,

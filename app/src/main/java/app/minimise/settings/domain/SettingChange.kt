@@ -2,6 +2,7 @@ package app.minimise.settings.domain
 
 import app.minimise.apps.domain.AppKind
 import app.minimise.core.time.WeeklyWindow
+import app.minimise.unlock.domain.UnlockMethodId
 import java.time.LocalTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -101,10 +102,13 @@ data class SetFirstHourRule(val enabled: Boolean) : SettingChange {
     override val key: String get() = "first_hour_rule"
 }
 
-/** Pairs a physical key. [secretHash] is the SHA-256 of the sticker ID or the QR text. */
+/**
+ * Pairs a physical key. [secretHash] is the SHA-256 of the sticker ID or the QR text. Waits 24 hours,
+ * unless a key already paired skips it. [type] is stored as "keyType": "type" names the kind of change.
+ */
 @Serializable
 @SerialName("add_key")
-data class AddKey(val type: String, val label: String, val secretHash: String) : SettingChange {
+data class AddKey(@SerialName("keyType") val type: String, val label: String, val secretHash: String) : SettingChange {
     override val key: String get() = "key:add:$secretHash"
 }
 
@@ -113,6 +117,25 @@ data class AddKey(val type: String, val label: String, val secretHash: String) :
 data class RemoveKey(val id: Long) : SettingChange {
     override val key: String get() = "key:$id"
 }
+
+/**
+ * Makes the friend's authenticator [authenticatorId] the one whose codes skip a wait, in place of any
+ * paired before. Its secret stays in its own table, so neither this change nor the event log holds it.
+ */
+@Serializable
+@SerialName("set_friend_key")
+data class SetFriendKey(val authenticatorId: Long) : SettingChange {
+    override val key: String get() = FRIEND_KEY
+}
+
+/** Takes the friend key away: no friend's code skips a wait any more. Replaces a new pairing still waiting. */
+@Serializable
+@SerialName("remove_friend_key")
+data object RemoveFriendKey : SettingChange {
+    override val key: String get() = FRIEND_KEY
+}
+
+private const val FRIEND_KEY = "friend_key"
 
 /**
  * Picks a mode by hand until [untilEpochMillis], when the schedules take over again; null goes back to
@@ -223,6 +246,37 @@ data class SetEarnIt(val enabled: Boolean) : SettingChange {
 data class SetCalendarFocus(val enabled: Boolean) : SettingChange {
     override val key: String get() = "calendar_focus"
 }
+
+/**
+ * A new physical key is a new way past a scheduled block or a locked focus session, so it waits like
+ * any loosening. Null when that key is paired already.
+ */
+fun addKeyDirection(alreadyPaired: Boolean): Direction? = if (alreadyPaired) null else Direction.LOOSEN
+
+/**
+ * Pairing a friend's authenticator gives a new way to skip waits, so it waits too. Null when there's
+ * nothing waiting to pair (it's paired already, or gone).
+ */
+fun setFriendKeyDirection(waiting: Boolean): Direction? = if (waiting) Direction.LOOSEN else null
+
+/** The friend key is a way past waits: taking it away is tightening. Null when there's none. */
+fun removeFriendKeyDirection(exists: Boolean): Direction? = if (exists) Direction.TIGHTEN else null
+
+/** Every way to skip the rest of a wait (see [SettingsGuard.applyNow]). */
+val SKIP_METHODS: Set<UnlockMethodId> =
+    setOf(UnlockMethodId.FRIEND_CODE, UnlockMethodId.NFC_KEY, UnlockMethodId.QR_KEY, UnlockMethodId.TYPING)
+
+/**
+ * Which ways can skip this change's wait. A new key only by a key of the same kind already paired:
+ * otherwise typing a passage once would buy a key that ends locked focus sessions, or an authenticator
+ * of your own that skips every wait after. With none paired yet, a new key waits the full 24 hours.
+ */
+val SettingChange.skippableBy: Set<UnlockMethodId>
+    get() = when (this) {
+        is AddKey -> setOf(UnlockMethodId.NFC_KEY, UnlockMethodId.QR_KEY)
+        is SetFriendKey -> setOf(UnlockMethodId.FRIEND_CODE)
+        else -> SKIP_METHODS
+    }
 
 /** The app a change to one app's own settings is about; null for every other change. */
 val SettingChange.appPackage: String?

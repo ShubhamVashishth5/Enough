@@ -169,7 +169,7 @@ fun LauncherNavHost(
             SchedulesRoute()
         }
         screen<Destination.Keys> {
-            KeysRoute()
+            KeysRoute(onApplyNow = { navController.navigate(Destination.ApplyNow(it)) })
         }
         screen<Destination.Focus> {
             FocusSettingsRoute(onOpenPermissions = { navController.navigate(Destination.Permissions) })
@@ -214,7 +214,7 @@ fun LauncherNavHost(
             LockRoute()
         }
         screen<Destination.FriendKey> {
-            FriendKeyRoute()
+            FriendKeyRoute(onApplyNow = { navController.navigate(Destination.ApplyNow(it)) })
         }
         screen<Destination.ApplyNow> {
             ApplyNowRoute(onDone = { navController.popBackStack() })

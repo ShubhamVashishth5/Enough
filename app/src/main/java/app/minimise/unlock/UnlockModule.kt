@@ -1,7 +1,9 @@
 package app.minimise.unlock
 
+import app.minimise.unlock.data.RoomFriendAuthenticatorRepository
 import app.minimise.unlock.data.RoomFriendCodeRepository
 import app.minimise.unlock.domain.EmergencyPassMethod
+import app.minimise.unlock.domain.FriendAuthenticatorRepository
 import app.minimise.unlock.domain.FriendCodeMethod
 import app.minimise.unlock.domain.FriendCodeRepository
 import app.minimise.unlock.domain.TypingMethod
@@ -44,4 +46,7 @@ abstract class UnlockModule {
 
     @Binds
     abstract fun friendCodeRepository(impl: RoomFriendCodeRepository): FriendCodeRepository
+
+    @Binds
+    abstract fun friendAuthenticatorRepository(impl: RoomFriendAuthenticatorRepository): FriendAuthenticatorRepository
 }

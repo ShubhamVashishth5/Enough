@@ -29,6 +29,13 @@ import app.minimise.settings.domain.breatheWaitChangeDirection
 import app.minimise.schedules.domain.Schedule
 import app.minimise.schedules.domain.ScheduleRepository
 import app.minimise.settings.domain.AddKey
+import app.minimise.settings.domain.RemoveFriendKey
+import app.minimise.settings.domain.SetFriendKey
+import app.minimise.settings.domain.addKeyDirection
+import app.minimise.settings.domain.removeFriendKeyDirection
+import app.minimise.settings.domain.setFriendKeyDirection
+import app.minimise.unlock.domain.FriendAuthenticatorRepository
+import app.minimise.unlock.domain.FriendCodeRepository
 import app.minimise.settings.domain.Direction
 import app.minimise.settings.domain.RemoveKey
 import app.minimise.settings.domain.RemoveSchedule
@@ -71,6 +78,8 @@ class AppSettingsTarget @Inject constructor(
     private val modeRepository: ModeRepository,
     private val placeRepository: PlaceRepository,
     private val stickerRepository: ModeStickerRepository,
+    private val authenticators: FriendAuthenticatorRepository,
+    private val friendCodes: FriendCodeRepository,
     private val activeMode: ActiveModeProvider,
     private val dayBoundary: DayBoundary,
     private val timeSource: TimeSource,
@@ -107,9 +116,10 @@ class AppSettingsTarget @Inject constructor(
             val current = settingsStore.current().lockedUntil?.toEpochMilli() ?: Long.MIN_VALUE
             if (change.untilEpochMillis > current) Direction.TIGHTEN else null
         }
-        // As the plan has it: a key is what ends locked sessions, so adding one is tightening.
-        is AddKey -> if (keyRepository.all().any { it.secretHash == change.secretHash }) null else Direction.TIGHTEN
+        is AddKey -> addKeyDirection(alreadyPaired = keyRepository.all().any { it.secretHash == change.secretHash })
         is RemoveKey -> if (keyRepository.get(change.id) != null) Direction.LOOSEN else null
+        is SetFriendKey -> setFriendKeyDirection(waiting = authenticators.get(change.authenticatorId)?.active == false)
+        is RemoveFriendKey -> removeFriendKeyDirection(exists = authenticators.active() != null || friendCodes.unusedCount() > 0)
         // Weighed over time, until both the old pick and the new one have handed back to the schedules.
         // The same values throughout (say, picking the mode whose schedule is on now) just records it.
         is SetManualMode -> {
@@ -208,6 +218,15 @@ class AppSettingsTarget @Inject constructor(
         }
         is AddKey -> keyRepository.add(KeyType.valueOf(change.type), change.label, change.secretHash)
         is RemoveKey -> keyRepository.delete(change.id)
+        // The one-time codes from before stop working once an authenticator takes over.
+        is SetFriendKey -> {
+            authenticators.activate(change.authenticatorId)
+            friendCodes.replaceAll(emptyList())
+        }
+        is RemoveFriendKey -> {
+            authenticators.deleteAll()
+            friendCodes.replaceAll(emptyList())
+        }
         is SetManualMode -> {
             // A switch that waited may name a mode removed since: then it's back to the schedules.
             val pick = change.modeId?.takeIf { modeRepository.get(it) != null }

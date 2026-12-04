@@ -117,8 +117,13 @@ object Defaults {
     /** Lock period lengths on offer. */
     val LOCK_LENGTHS: List<Duration> = listOf(7.days, 30.days, 90.days)
 
-    /** Friend key: one-time codes made at a time. */
-    const val FRIEND_CODE_COUNT: Int = 10
+    /**
+     * Friend key: after this many wrong codes in a row, none is checked for [FRIEND_KEY_WRONG_PAUSE].
+     * Three codes in a million are good at any moment, so guessing five an hour, day and night, would
+     * skip one wait in about seven years.
+     */
+    const val FRIEND_KEY_WRONG_TRIES: Int = 5
+    val FRIEND_KEY_WRONG_PAUSE: Duration = 1.hours
 
     /** Typing penance: passage length, and the most characters one keystroke may add (so no paste or swipe). */
     const val TYPING_PASSAGE_LENGTH: Int = 300

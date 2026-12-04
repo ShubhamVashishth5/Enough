@@ -22,7 +22,6 @@ import app.minimise.stickers.data.StickerLengths
 import app.minimise.stickers.domain.ModeSticker
 import app.minimise.stickers.domain.ModeStickerRepository
 import app.minimise.swaps.domain.SwapRepository
-import app.minimise.unlock.domain.FriendCodeRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -47,9 +46,9 @@ class BackupExporter @Inject constructor(
 /**
  * Restores a backup file (ACTION_OPEN_DOCUMENT). Every rule setting that differs goes through
  * [SettingsGuard]: tighter applies now, looser waits 24 hours, and nothing loosens during a lock.
- * The few settings the app never guards (the Instead list, digest, grayscale, focus apps, friend
- * codes, the home screen's options and icons, the app's look) are written as they are, as their own
- * screens do.
+ * The few settings the app never guards (the Instead list, digest, grayscale, focus apps, the home
+ * screen's options and icons, the app's look) are written as they are, as their own screens do. The
+ * friend key isn't in a backup at all.
  */
 class BackupImporter @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -57,7 +56,6 @@ class BackupImporter @Inject constructor(
     private val settingsGuard: SettingsGuard,
     private val settingsStore: SettingsStore,
     private val swapRepository: SwapRepository,
-    private val friendCodes: FriendCodeRepository,
     private val stickerRepository: ModeStickerRepository,
     private val modeRepository: ModeRepository,
     private val timeSource: TimeSource,
@@ -141,10 +139,8 @@ class BackupImporter @Inject constructor(
             swapRepository.all().forEach { swapRepository.delete(it.id) }
             incoming.swaps.forEach { swapRepository.save(Swap(text = it.text, packageName = it.packageName)) }
         }
-        // A backup without codes leaves the ones here alone, so the friend's codes keep working.
-        if (incoming.friendCodeHashes.isNotEmpty() && incoming.friendCodeHashes.toSet() != here.friendCodeHashes.toSet()) {
-            friendCodes.replaceAll(incoming.friendCodeHashes)
-        }
+        // Friend codes in a file from an earlier version aren't restored: anyone can write a hash into a
+        // file, and codes that skip waits can't arrive unchecked. The friend key is paired again on a new phone.
         // After the guarded changes, so a mode of the user's own added from the backup is there to point at.
         // A sticker whose mode isn't here (one still waiting to be added) is skipped.
         incoming.modeStickers?.takeIf { it.toSet() != here.modeStickers.orEmpty().toSet() }?.let { list ->
