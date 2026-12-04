@@ -28,8 +28,9 @@ import app.minimise.keys.domain.KeyType
 import com.google.zxing.BarcodeFormat
 import com.journeyapps.barcodescanner.BarcodeEncoder
 
+/** @param onApplyNow opens Apply now for a key still waiting, to start it with a key already paired. */
 @Composable
-fun KeysRoute(viewModel: KeysViewModel = hiltViewModel()) {
+fun KeysRoute(onApplyNow: (Long) -> Unit, viewModel: KeysViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val stickerLabel = stringResource(R.string.key_label_sticker)
     val codeLabel = stringResource(R.string.key_label_code)
@@ -47,6 +48,13 @@ fun KeysRoute(viewModel: KeysViewModel = hiltViewModel()) {
                     summary = row.removalIn?.let { stringResource(R.string.key_removed_in, durationText(it)) }
                         ?: stringResource(if (row.key.type == KeyType.NFC) R.string.key_type_nfc else R.string.key_type_qr),
                     onClick = { viewModel.onRemove(row.key) },
+                )
+            }
+            items(state.waiting, key = { "waiting:${it.pendingId}" }) { row ->
+                SettingsRow(
+                    title = row.label,
+                    summary = stringResource(R.string.key_works_in, durationText(row.worksIn)),
+                    onClick = { onApplyNow(row.pendingId) },
                 )
             }
         }

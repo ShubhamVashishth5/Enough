@@ -20,12 +20,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class KeysUiState(
     val rows: List<KeyRow> = emptyList(),
+    /** New keys waiting their 24 hours. */
+    val waiting: List<WaitingKey> = emptyList(),
     val pairing: Pairing? = null,
     /** A key the user asked to remove, waiting for confirmation. */
     val confirmingRemoval: PhysicalKey? = null,
@@ -33,6 +36,9 @@ data class KeysUiState(
 
 /** @property removalIn how long until a waiting removal applies. */
 data class KeyRow(val key: PhysicalKey, val removalIn: Duration?)
+
+/** A key paired but not working yet: it starts in [worksIn], or sooner with a key already paired. */
+data class WaitingKey(val pendingId: Long, val label: String, val worksIn: Duration)
 
 sealed interface Pairing {
     /** Waiting for a sticker. [alreadyPaired] when the last one tapped is paired already. */
@@ -63,6 +69,9 @@ class KeysViewModel @Inject constructor(
             rows = keys.map { key ->
                 KeyRow(key, pending.firstOrNull { it.change == RemoveKey(key.id) }?.let { durationBetween(now, it.applyAt) })
             },
+            waiting = pending.mapNotNull { p ->
+                (p.change as? AddKey)?.let { WaitingKey(p.id, it.label, durationBetween(now, p.applyAt)) }
+            },
             pairing = pairing,
             confirmingRemoval = confirming,
         )
@@ -72,11 +81,13 @@ class KeysViewModel @Inject constructor(
         pairing.value = Pairing.Nfc()
     }
 
+    /** A new key waits 24 hours, unless a key already paired is tapped or scanned on Apply now. */
     fun onNfcTag(tagId: ByteArray, label: String) {
         if (pairing.value !is Pairing.Nfc) return
         val hash = KeySecrets.hashOf(tagId)
         viewModelScope.launch {
-            if (keyRepository.all().any { it.secretHash == hash }) {
+            val waiting = settingsGuard.pending.first().any { (it.change as? AddKey)?.secretHash == hash }
+            if (waiting || keyRepository.all().any { it.secretHash == hash }) {
                 pairing.value = Pairing.Nfc(alreadyPaired = true)
             } else {
                 settingsGuard.request(AddKey(KeyType.NFC.name, label, hash))

@@ -18,7 +18,6 @@ import app.minimise.schedules.domain.ScheduleRepository
 import app.minimise.stickers.data.StickerLengths
 import app.minimise.stickers.domain.ModeStickerRepository
 import app.minimise.swaps.domain.SwapRepository
-import app.minimise.unlock.domain.FriendCodeRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 
@@ -29,7 +28,6 @@ class LocalSettingsReader @Inject constructor(
     private val modeRepository: ModeRepository,
     private val scheduleRepository: ScheduleRepository,
     private val keyRepository: KeyRepository,
-    private val friendCodes: FriendCodeRepository,
     private val swapRepository: SwapRepository,
     private val stickerRepository: ModeStickerRepository,
     private val timeSource: TimeSource,
@@ -64,9 +62,8 @@ class LocalSettingsReader @Inject constructor(
             manualModeUntilMillis = pick?.until?.toEpochMilli()?.takeIf { modes.any { it.id == pick.modeId } },
             schedules = schedules.map { it.toBackup() },
             keys = keys.map { Backup.Key(it.type.name, it.label, it.secretHash) },
-            // TODO(question): friend codes are 8 characters, so their unsalted hashes in a file the user
-            // holds could be brute-forced offline. Keep them in the backup, or make new codes after a move?
-            friendCodeHashes = friendCodes.unusedHashes().sorted(),
+            // Friend codes stay out: 8 characters, so their hashes in a file could be worked back to codes.
+            // The friend's authenticator stays out too: its secret is the key itself. After a move, pair again.
             // A sticker whose mode is gone does nothing, so it isn't carried over.
             modeStickers = stickerRepository.all().mapNotNull { sticker ->
                 val mode = modes.firstOrNull { it.id == sticker.modeId } ?: return@mapNotNull null

@@ -10,8 +10,13 @@ import app.minimise.core.time.TimeSource
 import app.minimise.keys.domain.NfcKeyMethod
 import app.minimise.keys.domain.QrKeyMethod
 import app.minimise.launcher.ui.Destination
+import app.minimise.settings.domain.AddKey
 import app.minimise.settings.domain.GuardResult
+import app.minimise.settings.domain.SKIP_METHODS
+import app.minimise.settings.domain.SetFriendKey
 import app.minimise.settings.domain.SettingsGuard
+import app.minimise.settings.domain.skippableBy
+import app.minimise.unlock.domain.FriendCheck
 import app.minimise.unlock.domain.FriendCodeMethod
 import app.minimise.unlock.domain.TypingPenance
 import app.minimise.unlock.domain.UnlockMethod
@@ -23,20 +28,29 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** @property usesLeft for friend codes, how many are left. */
+/** @property usesLeft for the one-time friend codes from before, how many are left; null for an authenticator. */
 data class SkipMethod(val method: UnlockMethodId, val usesLeft: Int?)
+
+/** Which ways can skip a change's wait: any, or only a key of the same kind already paired. */
+enum class SkipScope { ANY, PHYSICAL_KEY, FRIEND_KEY }
 
 data class ApplyNowUiState(
     val methods: List<SkipMethod> = emptyList(),
+    val scope: SkipScope = SkipScope.ANY,
     /** Null while choosing a method. */
     val method: UnlockMethodId? = null,
     val passage: String = "",
     val typed: String = "",
+    /** The friend's codes are six digits from an authenticator, not the one-time codes from before. */
+    val friendDigits: Boolean = false,
     /** The last code, tap or scan didn't match. */
     val failed: Boolean = false,
+    /** After too many wrong friend codes, none is checked until then. */
+    val friendPausedUntil: LocalDateTime? = null,
     /** Set when a lock period refused the change. */
     val lockedUntil: LocalDateTime? = null,
     val done: Boolean = false,
@@ -44,7 +58,8 @@ data class ApplyNowUiState(
 
 /**
  * Applies one pending loosen now, once the user passes a friend code, typing penance or a physical
- * key. Never available during a lock period.
+ * key. Never available during a lock period. A new key is let in early only by one of its kind already
+ * paired (see [skippableBy]).
  */
 @HiltViewModel
 class ApplyNowViewModel @Inject constructor(
@@ -64,11 +79,20 @@ class ApplyNowViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val offered = OFFERED.mapNotNull { id ->
+            val change = settingsGuard.pending.first().firstOrNull { it.id == pendingId }?.change
+            val allowed = change?.skippableBy ?: SKIP_METHODS
+            val offered = OFFERED.filter { it in allowed }.mapNotNull { id ->
                 val method = methods[id] ?: return@mapNotNull null
                 if (method.isAvailable()) SkipMethod(id, if (id == UnlockMethodId.FRIEND_CODE) method.usesLeft() else null) else null
             }
-            _uiState.update { it.copy(methods = offered, lockedUntil = lockedUntil()) }
+            val scope = when (change) {
+                is AddKey -> SkipScope.PHYSICAL_KEY
+                is SetFriendKey -> SkipScope.FRIEND_KEY
+                else -> SkipScope.ANY
+            }
+            _uiState.update {
+                it.copy(methods = offered, scope = scope, friendDigits = friendCode.usesAuthenticator(), lockedUntil = lockedUntil())
+            }
         }
     }
 
@@ -79,11 +103,11 @@ class ApplyNowViewModel @Inject constructor(
         } else {
             ""
         }
-        _uiState.update { it.copy(method = method, passage = passage, typed = "", failed = false) }
+        _uiState.update { it.copy(method = method, passage = passage, typed = "", failed = false, friendPausedUntil = null) }
     }
 
     fun onBack() {
-        _uiState.update { it.copy(method = null, failed = false) }
+        _uiState.update { it.copy(method = null, failed = false, friendPausedUntil = null) }
     }
 
     /** Only keystroke-sized edits are taken, so the passage can't be pasted in. */
@@ -95,7 +119,16 @@ class ApplyNowViewModel @Inject constructor(
     }
 
     fun onFriendCode(code: String) {
-        viewModelScope.launch { checked(UnlockMethodId.FRIEND_CODE, friendCode.verify(code)) }
+        if (_uiState.value.method != UnlockMethodId.FRIEND_CODE) return
+        viewModelScope.launch {
+            when (val result = friendCode.check(code)) {
+                FriendCheck.Right -> apply(UnlockMethodId.FRIEND_CODE)
+                FriendCheck.Wrong -> _uiState.update { it.copy(failed = true, friendPausedUntil = null) }
+                is FriendCheck.TooMany -> _uiState.update {
+                    it.copy(failed = false, friendPausedUntil = result.until.atZone(timeSource.zone()).toLocalDateTime())
+                }
+            }
+        }
     }
 
     fun onNfcTag(tagId: ByteArray) {
@@ -116,7 +149,11 @@ class ApplyNowViewModel @Inject constructor(
         applying = true
         viewModelScope.launch {
             when (val result = settingsGuard.applyNow(pendingId, method)) {
-                is GuardResult.Refused -> _uiState.update { it.copy(lockedUntil = result.until?.atZone(timeSource.zone())?.toLocalDateTime()) }
+                is GuardResult.Refused -> if (result.reason == GuardResult.LOCKED) {
+                    _uiState.update { it.copy(lockedUntil = result.until?.atZone(timeSource.zone())?.toLocalDateTime()) }
+                } else {
+                    _uiState.update { it.copy(failed = true) }
+                }
                 else -> _uiState.update { it.copy(done = true) }
             }
             applying = false
@@ -126,6 +163,7 @@ class ApplyNowViewModel @Inject constructor(
     private suspend fun lockedUntil(): LocalDateTime? = settingsGuard.lockedUntil()?.atZone(timeSource.zone())?.toLocalDateTime()
 
     private companion object {
+        /** In the order they're offered. */
         val OFFERED = listOf(UnlockMethodId.FRIEND_CODE, UnlockMethodId.NFC_KEY, UnlockMethodId.QR_KEY, UnlockMethodId.TYPING)
     }
 }

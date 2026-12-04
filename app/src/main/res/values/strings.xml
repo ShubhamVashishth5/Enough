@@ -469,7 +469,7 @@
 
     <!-- Physical keys -->
     <string name="keys_title">Physical key</string>
-    <string name="keys_explainer">Pair a cheap NFC sticker or print a code, then leave it in another room or at work. A scheduled block or a locked focus session ends early only with a tap or a scan. Adding a key applies at once; removing one waits 24 hours.</string>
+    <string name="keys_explainer">Pair a cheap NFC sticker or print a code, then leave it in another room or at work. A scheduled block or a locked focus session ends early only with a tap or a scan. A new key works after 24 hours, or at once if you tap or scan a key you\'ve already paired. Removing one waits 24 hours too.</string>
     <string name="keys_pair_nfc">Pair an NFC sticker</string>
     <string name="keys_make_qr">Make a code to print</string>
     <string name="key_label_sticker">NFC sticker</string>
@@ -477,6 +477,7 @@
     <string name="key_type_nfc">Tap to remove</string>
     <string name="key_type_qr">Tap to remove</string>
     <string name="key_removed_in">Removed in %s</string>
+    <string name="key_works_in">Works in %s. Tap to start it now with a key you\'ve already paired.</string>
     <string name="key_hold_sticker">Hold the sticker to the back of the phone.</string>
     <string name="key_nfc_off">Turn on NFC in the phone\'s settings, then hold your sticker to the back of the phone.</string>
     <string name="key_already_paired">That sticker is already paired. Try another one.</string>
@@ -588,6 +589,8 @@
     <string name="pending_first_hour_off">First hour → off</string>
     <string name="pending_key_added">Pair %s</string>
     <string name="pending_key_removed">Remove %s</string>
+    <string name="pending_friend_key_added">Set up a new friend key</string>
+    <string name="pending_friend_key_removed">Remove the friend key</string>
     <string name="pending_mode_switch">Mode → %s</string>
     <string name="pending_mode_switch_until">Mode → %1$s until %2$s</string>
     <string name="pending_mode_edit">Changes to %s mode</string>
@@ -644,24 +647,48 @@
     <string name="pending_apply_now">Apply now</string>
     <string name="apply_now_title">Apply now</string>
     <string name="apply_now_explainer">Skip the rest of the wait with one of these. Each is meant to take some effort, so a weak moment still costs something.</string>
+    <string name="apply_now_key_only">A new key starts working early only with a key you\'ve already paired. Tap or scan it.</string>
+    <string name="apply_now_key_none">A new key starts working early only with a key you\'ve already paired, and there\'s none yet, so this one waits the full 24 hours.</string>
+    <string name="apply_now_friend_only">A new friend key starts working early only with a code from the one you have now.</string>
+    <string name="apply_now_friend_none">A new friend key starts working early only with a code from the one you have now, and there\'s none, so this one waits the full 24 hours.</string>
     <string name="friend_key_title">Friend key</string>
-    <string name="settings_friend_key_summary">Codes a friend keeps, to skip a wait</string>
-    <string name="friend_key_explainer">Make 10 one-time codes and send them to a friend. When you want a waiting change to apply now, ask them to read you one. Each code works once. The app keeps only fingerprints of them, and this screen can\'t be screenshotted.</string>
-    <string name="friend_key_none">No codes yet.</string>
-    <plurals name="friend_key_left">
-        <item quantity="one">%d code left</item>
-        <item quantity="other">%d codes left</item>
+    <string name="settings_friend_key_summary">A code from a friend\'s authenticator app, to skip a wait</string>
+    <string name="friend_key_explainer">A friend keeps a code for you in an authenticator app on their phone, such as Google Authenticator, Microsoft Authenticator, 2FAS, Aegis or Passwords on iPhone. When you want a waiting change to apply now, ask them for the 6-digit code it shows. Each code works once, for about a minute. This screen can\'t be screenshotted.</string>
+    <string name="friend_key_none">Not set up.</string>
+    <string name="friend_key_paired">Set up. Ask your friend for the code their app shows.</string>
+    <plurals name="friend_key_codes_left">
+        <item quantity="one">%d one-time code left from before. It stops working once you set up an authenticator.</item>
+        <item quantity="other">%d one-time codes left from before. They stop working once you set up an authenticator.</item>
     </plurals>
-    <string name="friend_key_make">Make 10 codes</string>
-    <string name="friend_key_remake">Make 10 new codes (the old ones stop working)</string>
-    <string name="friend_key_once">These are shown only once. Send them to your friend now.</string>
-    <string name="friend_key_share">Send to a friend</string>
-    <string name="friend_key_share_title">Send the codes</string>
-    <string name="friend_key_share_text">Please keep these codes for me. When I ask, read me one, but only if you think I really mean it. Each works once.</string>
-    <string name="friend_key_done">Done, they\'re sent</string>
+    <string name="friend_key_waiting">A new one starts working in %s.</string>
+    <string name="friend_key_start_now">Start it now with a code from the friend key you have</string>
+    <string name="friend_key_set_up">Set up</string>
+    <string name="friend_key_pair_new">Set up a new one</string>
+    <string name="friend_key_remove">Remove the friend key</string>
+    <string name="friend_key_remove_body">Your friend\'s codes stop working now. Setting one up again waits 24 hours.</string>
+    <!-- The name the friend key gets in the friend's authenticator app, after "Enough:". -->
+    <string name="friend_key_account">Friend key</string>
+    <string name="friend_key_scan">Your friend adds this to their authenticator app: they scan the QR code, or enter the setup key under it.</string>
+    <string name="friend_key_qr_description">QR code holding the setup key</string>
+    <string name="friend_key_or_type">Setup key (time-based, 6 digits):</string>
+    <string name="friend_key_copy">Copy key</string>
+    <string name="friend_key_send">Send</string>
+    <string name="friend_key_copied">Setup key copied</string>
+    <string name="friend_key_never_expires">This key is the friend key itself, and it never expires. If you send it in a message, delete the message on your side once your friend has it.</string>
+    <string name="friend_key_confirm_ask">Then ask your friend for the 6-digit code their app shows now.</string>
+    <string name="friend_key_confirm_wrong">That code doesn\'t match. Check the key went in exactly, and that both phones show the right time.</string>
+    <string name="friend_key_set_up_done">Set up. It starts working in 24 hours, like anything else that makes waits easier to skip.</string>
+    <string name="friend_key_delete_message">If you sent the key in a message, delete it on your side now: it\'s the one copy you could use yourself.</string>
+    <string name="friend_key_share_title">Send the setup key</string>
+    <string name="friend_key_share_text">Please keep this for me in an authenticator app (Google Authenticator, Microsoft Authenticator, 2FAS, Aegis, or Passwords on iPhone). Add a code, choose to enter a setup key, and put in:\n\n%1$s\n\nIt\'s time-based, 6 digits. When I ask, read me the code it shows, but only if you think I really mean it.</string>
+    <string name="friend_key_done">Done</string>
     <string name="friend_code_ask">Ask your friend to read you one of the codes.</string>
     <string name="friend_code_check">Check</string>
     <string name="friend_code_wrong">That isn\'t one of the codes, or it was used already.</string>
+    <string name="friend_authenticator_ask">Ask your friend for the 6-digit code their authenticator app shows now.</string>
+    <string name="friend_authenticator_wrong">That isn\'t the code their app shows now, or it was used already. Each code works once.</string>
+    <string name="friend_code_paused">Too many wrong codes. Try again after %s.</string>
+    <string name="override_friend_authenticator">A code from your friend</string>
     <plurals name="override_friend_code">
         <item quantity="one">A friend\'s code (%d left)</item>
         <item quantity="other">A friend\'s code (%d left)</item>
@@ -830,7 +857,7 @@
     </plurals>
     <string name="export_failed">Couldn\'t write the file.</string>
     <string name="settings_backup">Back up settings</string>
-    <string name="settings_backup_summary">Every setting in one file, to set up a new phone. Tap to choose where to save it. Keys and friend codes go in only as fingerprints.</string>
+    <string name="settings_backup_summary">Every setting in one file, to set up a new phone. Tap to choose where to save it. Physical keys go in only as fingerprints. The friend key stays out: set it up again on a new phone.</string>
     <string name="settings_restore">Restore settings</string>
     <string name="settings_restore_summary">Tap to pick a backup file. Anything stricter applies at once; anything looser waits 24 hours.</string>
     <string name="backup_saved">Settings saved.</string>

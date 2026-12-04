@@ -9,6 +9,7 @@ import app.minimise.core.db.AppDatabase
 import app.minimise.core.db.BufferedNotificationDao
 import app.minimise.core.db.EventDao
 import app.minimise.core.db.FocusSessionDao
+import app.minimise.core.db.FriendAuthenticatorDao
 import app.minimise.core.db.FriendCodeDao
 import app.minimise.core.db.GrantDao
 import app.minimise.core.db.KeyDao
@@ -104,6 +105,9 @@ object CoreProviders {
 
     @Provides
     fun friendCodeDao(db: AppDatabase): FriendCodeDao = db.friendCodeDao()
+
+    @Provides
+    fun friendAuthenticatorDao(db: AppDatabase): FriendAuthenticatorDao = db.friendAuthenticatorDao()
 
     @Provides
     fun placeDao(db: AppDatabase): PlaceDao = db.placeDao()

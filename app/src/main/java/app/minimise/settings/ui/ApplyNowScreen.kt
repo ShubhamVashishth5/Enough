@@ -71,7 +71,7 @@ fun ApplyNowScreen(
             when (val method = state.method) {
                 null -> {
                     Text(
-                        text = stringResource(R.string.apply_now_explainer),
+                        text = stringResource(explainer(state.scope, none = state.methods.isEmpty())),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 8.dp),
@@ -81,7 +81,7 @@ fun ApplyNowScreen(
                     }
                 }
                 UnlockMethodId.TYPING -> Typing(state, onTyped)
-                UnlockMethodId.FRIEND_CODE -> FriendCode(failed = state.failed, onFriendCode = onFriendCode)
+                UnlockMethodId.FRIEND_CODE -> FriendCode(state, onFriendCode = onFriendCode)
                 else -> KeyCheck(method = method, failed = state.failed, onNfcTag = onNfcTag, onQrScanned = onQrScanned)
             }
             if (state.method != null) TextButton(onClick = onBack) { Text(stringResource(R.string.blocked_back)) }
@@ -89,9 +89,18 @@ fun ApplyNowScreen(
     }
 }
 
+/** Why only some ways are on offer, for a new key; and what's left when none is. */
+private fun explainer(scope: SkipScope, none: Boolean): Int = when (scope) {
+    SkipScope.ANY -> R.string.apply_now_explainer
+    SkipScope.PHYSICAL_KEY -> if (none) R.string.apply_now_key_none else R.string.apply_now_key_only
+    SkipScope.FRIEND_KEY -> if (none) R.string.apply_now_friend_none else R.string.apply_now_friend_only
+}
+
 @Composable
 private fun methodLabel(option: SkipMethod): String = when (option.method) {
-    UnlockMethodId.FRIEND_CODE -> pluralStringResource(R.plurals.override_friend_code, option.usesLeft ?: 0, option.usesLeft ?: 0)
+    UnlockMethodId.FRIEND_CODE -> option.usesLeft
+        ?.let { pluralStringResource(R.plurals.override_friend_code, it, it) }
+        ?: stringResource(R.string.override_friend_authenticator)
     UnlockMethodId.TYPING -> stringResource(R.string.override_typing)
     UnlockMethodId.NFC_KEY -> stringResource(R.string.override_nfc_key)
     UnlockMethodId.QR_KEY -> stringResource(R.string.override_qr_key)
@@ -133,19 +142,28 @@ private fun Typing(state: ApplyNowUiState, onTyped: (String) -> Unit) {
 }
 
 @Composable
-private fun FriendCode(failed: Boolean, onFriendCode: (String) -> Unit) {
+private fun FriendCode(state: ApplyNowUiState, onFriendCode: (String) -> Unit) {
     var code by rememberSaveable { mutableStateOf("") }
-    Text(stringResource(R.string.friend_code_ask), style = MaterialTheme.typography.bodyLarge)
+    Text(
+        text = stringResource(if (state.friendDigits) R.string.friend_authenticator_ask else R.string.friend_code_ask),
+        style = MaterialTheme.typography.bodyLarge,
+    )
     OutlinedTextField(
         value = code,
         onValueChange = { code = it.take(MAX_CODE_LENGTH) },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false),
+        keyboardOptions = if (state.friendDigits) {
+            KeyboardOptions(keyboardType = KeyboardType.NumberPassword, autoCorrectEnabled = false)
+        } else {
+            KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false)
+        },
         modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
     )
-    if (failed) {
+    val paused = state.friendPausedUntil
+    if (paused != null || state.failed) {
         Text(
-            text = stringResource(R.string.friend_code_wrong),
+            text = paused?.let { stringResource(R.string.friend_code_paused, dateTimeText(it)) }
+                ?: stringResource(if (state.friendDigits) R.string.friend_authenticator_wrong else R.string.friend_code_wrong),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

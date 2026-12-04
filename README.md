@@ -88,11 +88,15 @@ rough location.
   mode waits 24 hours, as when you pick it by hand; tapping again shows how long is left. A sticker that's
   also your physical key ends its mode early instead, except during a lock period. Hidden on phones
   without NFC.
-- **Commitment.** Lock every setting for 7, 30 or 90 days. Skip a 24-hour wait only with a code a friend
-  keeps, by typing out a 300-character passage, or with an NFC sticker or printed QR code you leave in
-  another room. An uninstall guard and a clock that ignores the phone's date being changed. An app you
-  uninstall keeps its Vault, Breathe or Hidden place, open limit and pause for 24 hours, so uninstalling and
-  reinstalling it gets nothing back; after that they're forgotten, and installing it again starts fresh.
+- **Commitment.** Lock every setting for 7, 30 or 90 days. Skip a 24-hour wait only with the 6-digit code
+  a friend's authenticator app shows (Google Authenticator, 2FAS, Aegis, Passwords on iPhone and the like;
+  they scan a QR code from your screen, or you send them the setup key), by typing out a 300-character
+  passage, or with an NFC sticker or printed QR code you leave in another room. A new key, or a new friend
+  key, starts working after 24 hours, or at once with one of its kind you already have, so you can't make
+  yourself a way out in a weak moment. An uninstall guard and a clock that ignores the phone's date being
+  changed. An app you uninstall keeps its Vault, Breathe or Hidden place, open limit and pause for 24 hours,
+  so uninstalling and reinstalling it gets nothing back; after that they're forgotten, and installing it
+  again starts fresh.
 - **Budgets that move.** Taper the budget by 5% a week down to a floor, get offered a smaller budget after
   three days over, or (off by default) earn minutes by finishing tasks and focus sessions.
 - **Stats that don't become a habit.** One weekly report (this week against last, top time sinks, when
@@ -102,7 +106,8 @@ rough location.
   asks you to confirm each one. Enough only ever removes locks it added.
 - **Backup and restore.** Every setting in one JSON file (the event log stays in the CSV export). Restoring
   it on a new phone follows the same rule as everything else: stricter settings apply at once, looser ones
-  wait 24 hours, and nothing loosens during a lock period. A file from a newer version is refused.
+  wait 24 hours, and nothing loosens during a lock period. A file from a newer version is refused. The
+  friend key isn't in the file (its setup key is the key itself), so set it up again on a new phone.
 - **Private space.** On Android 15+, lock and unlock Private space from the launcher; its apps are hidden
   everywhere while it's locked.
 

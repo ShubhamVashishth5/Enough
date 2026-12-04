@@ -78,11 +78,13 @@ class SettingsGuard @Inject constructor(
 
     /**
      * Applies a waiting loosen now, skipping the rest of its wait. Only call once [method] (a friend
-     * code, typing penance or a physical key) has been passed. Refused during a lock period.
+     * code, typing penance or a physical key) has been passed. Refused during a lock period, and when
+     * [method] isn't one that can skip this change (see [skippableBy]).
      */
     suspend fun applyNow(pendingId: Long, method: UnlockMethodId, source: String? = null): GuardResult = mutex.withLock {
         lockedUntil()?.let { return@withLock refuse(it) }
         val pending = store.all().firstOrNull { it.id == pendingId } ?: return@withLock GuardResult.AppliedNow
+        if (method !in pending.change.skippableBy) return@withLock GuardResult.Refused(GuardResult.NOT_THIS_WAY)
         store.remove(pending.id)
         target.direction(pending.change)?.let { applyLocked(pending.change, it, method, source) }
         GuardResult.AppliedNow

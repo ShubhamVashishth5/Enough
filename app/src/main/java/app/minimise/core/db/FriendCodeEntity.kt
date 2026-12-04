@@ -9,7 +9,10 @@ import androidx.room.Transaction
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 
-/** A one-time code held by a friend. Only its hash is kept; [usedAt] is set once it's spent. */
+/**
+ * A one-time code held by a friend, from before the friend key became an authenticator. Only its hash is
+ * kept; [usedAt] is set once it's spent.
+ */
 @Entity(tableName = "friend_codes")
 data class FriendCodeEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -25,9 +28,6 @@ interface FriendCodeDao {
 
     @Query("SELECT COUNT(*) FROM friend_codes WHERE usedAt IS NULL")
     suspend fun unused(): Int
-
-    @Query("SELECT codeHash FROM friend_codes WHERE usedAt IS NULL")
-    suspend fun unusedHashes(): List<String>
 
     @Query("DELETE FROM friend_codes")
     suspend fun deleteAll()
