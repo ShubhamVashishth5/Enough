@@ -444,7 +444,7 @@ private fun Clock(now: LocalDateTime, onLongPress: () -> Unit, actions: List<Cus
     }
     Column(
         modifier = modifier
-            .combinedClickable(onClick = {}, onLongClick = onLongPress, onLongClickLabel = stringResource(R.string.a11y_open_timer))
+            .combinedClickable(onClick = {}, onLongClick = onLongPress, onLongClickLabel = stringResource(R.string.a11y_open_alarms))
             .semantics(mergeDescendants = true) { customActions = actions },
     ) {
         Text(text = now.format(timeFormat), style = clockStyle(LocalAppearance.current.clockSize))

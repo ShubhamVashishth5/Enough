@@ -1026,7 +1026,7 @@
     <string name="gesture_double_tap">Double-tap empty space</string>
     <string name="gesture_double_tap_does">Locks the screen.</string>
     <string name="gesture_long_press_clock">Long-press the clock</string>
-    <string name="gesture_long_press_clock_does">Timer.</string>
+    <string name="gesture_long_press_clock_does">Your alarms.</string>
     <string name="gesture_long_press_space">Long-press empty space</string>
     <string name="gesture_long_press_space_does">Settings.</string>
 
@@ -1113,7 +1113,7 @@
     <string name="a11y_capture">Save a thought for later</string>
     <string name="a11y_camera">Camera</string>
     <string name="a11y_lock_screen">Lock the screen</string>
-    <string name="a11y_open_timer">open the timer</string>
+    <string name="a11y_open_alarms">open your alarms</string>
     <string name="a11y_change_app">change app</string>
     <string name="a11y_shortcut">%1$s: %2$s</string>
     <string name="a11y_shortcut_up">Move %s up</string>

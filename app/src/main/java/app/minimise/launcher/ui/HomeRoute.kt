@@ -74,7 +74,7 @@ fun HomeRoute(
         onSwipeLeft = onOpenCapture,
         onSwipeRight = { QuickTools.openCamera(context) },
         onLock = { if (!viewModel.onLock()) toast(context, R.string.home_lock_unavailable) },
-        onClockLongPress = { QuickTools.openTimer(context) },
+        onClockLongPress = { QuickTools.openAlarms(context) },
         onLongPressBackground = onOpenSettings,
         onFixProtection = onOpenPermissions,
         onTaskTapped = viewModel::onTaskTapped,

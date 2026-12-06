@@ -11,13 +11,7 @@ import timber.log.Timber
 object QuickTools {
     fun openCamera(context: Context) = start(context, Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
 
-    fun openTimer(context: Context) {
-        if (!start(context, Intent(AlarmClock.ACTION_SHOW_TIMERS))) {
-            start(context, Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_SKIP_UI, false))
-        }
-    }
-
-    /** The clock app's alarm list, from home's alarm line. */
+    /** The clock app's alarm list, from home's alarm line and a long press on the clock. */
     fun openAlarms(context: Context) = start(context, Intent(AlarmClock.ACTION_SHOW_ALARMS))
 
     /** The system's battery page, from home's battery line. */

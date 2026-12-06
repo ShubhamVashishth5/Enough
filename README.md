@@ -165,7 +165,7 @@ apps) or **home screen only**.
 | NFC and camera | Pairing and checking a physical key (an NFC sticker or a printed QR code), and pairing mode stickers. A tapped mode sticker opens Enough through its own record type, so home never holds NFC in reader mode and tap-to-pay keeps working. |
 | Device admin | The uninstall guard. It asks for no device policies; being an admin is what blocks uninstalling. |
 | Write secure settings | Grayscale. Only ADB can grant it. |
-| Boot completed, set alarm | Re-arming the digest, weekly report and calendar focus alarms after a restart; opening the timer from home. |
+| Boot completed, set alarm | Re-arming the digest, weekly report and calendar focus alarms after a restart; opening your alarms from home. |
 
 The `INTERNET` permission is there for one thing: home's weather and air quality lines. They are off
 until you switch them on in Settings → Home screen. Then, when home is shown and the last reading is
