@@ -1,0 +1,1 @@
+Plans move five minutes at a time: tap - or + beside a plan's start, or hold to keep it moving. The clock is new everywhere: tap the hour and the minutes instead of dragging a dial, with AM and PM as a plain switch, and - and + beside the time for a minute either way.

@@ -140,7 +140,16 @@ Builds:
     gradle:
       - yes
 
+  - versionName: 0.9.2
+    versionCode: 14
+    commit: v0.9.2
+    subdir: app
+    sudo:
+      - sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0'
+    gradle:
+      - yes
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 0.9.1
-CurrentVersionCode: 13
+CurrentVersion: 0.9.2
+CurrentVersionCode: 14
