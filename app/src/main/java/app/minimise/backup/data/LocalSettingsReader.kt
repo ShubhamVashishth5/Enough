@@ -3,9 +3,11 @@ package app.minimise.backup.data
 import app.minimise.apps.domain.AppKind
 import app.minimise.apps.domain.AppRepository
 import app.minimise.backup.domain.Backup
+import app.minimise.backup.domain.BackupPlans
 import app.minimise.backup.domain.LocalSettings
 import app.minimise.core.prefs.SettingsStore
 import app.minimise.core.prefs.current
+import app.minimise.core.time.DayBoundary
 import app.minimise.core.time.TimeSource
 import app.minimise.core.time.WeeklyWindow
 import app.minimise.core.time.minuteOfDay
@@ -13,6 +15,7 @@ import app.minimise.keys.domain.KeyRepository
 import app.minimise.modes.domain.Mode
 import app.minimise.modes.domain.ModeRepository
 import app.minimise.modes.domain.manualPickAt
+import app.minimise.plan.domain.PlanRepository
 import app.minimise.schedules.domain.Schedule
 import app.minimise.schedules.domain.ScheduleRepository
 import app.minimise.stickers.data.StickerLengths
@@ -30,6 +33,8 @@ class LocalSettingsReader @Inject constructor(
     private val keyRepository: KeyRepository,
     private val swapRepository: SwapRepository,
     private val stickerRepository: ModeStickerRepository,
+    private val planRepository: PlanRepository,
+    private val dayBoundary: DayBoundary,
     private val timeSource: TimeSource,
 ) {
     suspend fun read(): LocalSettings {
@@ -83,6 +88,7 @@ class LocalSettingsReader @Inject constructor(
                     battery = it.battery,
                     nextAlarm = it.nextAlarm,
                     music = it.music,
+                    plan = it.plan,
                     weather = it.weather,
                     airQuality = it.airQuality,
                     temperatureUnit = it.temperatureUnit.name,
@@ -98,6 +104,7 @@ class LocalSettingsReader @Inject constructor(
                     iconSize = it.iconSize.name,
                 )
             },
+            plans = BackupPlans.toBackup(planRepository.endingAfter(BackupPlans.from(dayBoundary, timeSource))),
         )
         return LocalSettings(
             settings = backup,

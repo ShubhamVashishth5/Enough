@@ -8,8 +8,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * Every setting in one file, for moving to a new phone. The event log isn't in it; that's the CSV
- * export. Physical keys are there only as the hashes the app keeps; the friend key isn't there at all,
+ * Every setting in one file, for moving to a new phone, and the plans still to come. The event log isn't
+ * in it; that's the CSV export. Physical keys are there only as the hashes the app keeps; the friend key isn't there at all,
  * as its secret is the key itself. Field names are part of the
  * file format: add fields with defaults, never rename one, and bump [BackupCodec.VERSION] when an old
  * app couldn't read the new file correctly.
@@ -56,6 +56,8 @@ data class Backup(
     val shortcuts: List<Shortcut>? = null,
     /** Typeface and text sizes. Missing from files made before 0.4, which leave this phone's alone. */
     val appearance: Appearance? = null,
+    /** Plans from the start of the day the file was made. Missing from files made before 0.9, which add none. */
+    val plans: List<Plan>? = null,
 ) {
     @Serializable
     data class App(
@@ -119,11 +121,17 @@ data class Backup(
         val battery: Boolean = true,
         val nextAlarm: Boolean = true,
         val music: Boolean = true,
+        /** Missing from files made before 0.9, which leave it off. */
+        val plan: Boolean = false,
         val weather: Boolean = false,
         val airQuality: Boolean = false,
         /** TemperatureChoice by name. */
         val temperatureUnit: String = "AUTOMATIC",
     )
+
+    /** A plan, its times wall-clock times written as "2026-12-06T14:00". */
+    @Serializable
+    data class Plan(val title: String, val start: String, val end: String)
 
     /** One of home's icons: a ShortcutIcon by name, and the app chosen for it (null: the phone's default). */
     @Serializable

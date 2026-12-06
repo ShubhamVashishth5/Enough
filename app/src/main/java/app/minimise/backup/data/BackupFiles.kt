@@ -5,6 +5,7 @@ import android.net.Uri
 import app.minimise.backup.domain.Backup
 import app.minimise.backup.domain.BackupCodec
 import app.minimise.backup.domain.BackupDiff
+import app.minimise.backup.domain.BackupPlans
 import app.minimise.core.prefs.Appearance
 import app.minimise.core.prefs.HomeOptions
 import app.minimise.core.prefs.enumByName
@@ -12,12 +13,14 @@ import app.minimise.launcher.domain.Shortcut
 import app.minimise.launcher.domain.ShortcutIcon
 import app.minimise.core.prefs.SettingsStore
 import app.minimise.core.prefs.TemperatureChoice
+import app.minimise.core.time.DayBoundary
 import app.minimise.core.time.TimeSource
 import app.minimise.display.domain.GrayscaleMode
 import app.minimise.settings.domain.GuardResult
 import app.minimise.settings.domain.SettingsGuard
 import app.minimise.swaps.domain.Swap
 import app.minimise.modes.domain.ModeRepository
+import app.minimise.plan.domain.PlanRepository
 import app.minimise.stickers.data.StickerLengths
 import app.minimise.stickers.domain.ModeSticker
 import app.minimise.stickers.domain.ModeStickerRepository
@@ -48,7 +51,8 @@ class BackupExporter @Inject constructor(
  * [SettingsGuard]: tighter applies now, looser waits 24 hours, and nothing loosens during a lock.
  * The few settings the app never guards (the Instead list, digest, grayscale, focus apps, the home
  * screen's options and icons, the app's look) are written as they are, as their own screens do. The
- * friend key isn't in a backup at all.
+ * friend key isn't in a backup at all. Plans aren't rules: the ones still to come are added beside
+ * this phone's, and none is taken away.
  */
 class BackupImporter @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -58,6 +62,8 @@ class BackupImporter @Inject constructor(
     private val swapRepository: SwapRepository,
     private val stickerRepository: ModeStickerRepository,
     private val modeRepository: ModeRepository,
+    private val planRepository: PlanRepository,
+    private val dayBoundary: DayBoundary,
     private val timeSource: TimeSource,
 ) {
     sealed interface Result {
@@ -94,6 +100,7 @@ class BackupImporter @Inject constructor(
             }
         }
         restoreUnguarded(incoming, local.settings)
+        incoming.plans?.let { planRepository.addMissing(BackupPlans.fromBackup(it, from = BackupPlans.from(dayBoundary, timeSource))) }
         return Result.Restored(applied, waiting, refused)
     }
 
@@ -113,6 +120,7 @@ class BackupImporter @Inject constructor(
                         battery = it.battery,
                         nextAlarm = it.nextAlarm,
                         music = it.music,
+                        plan = it.plan,
                         weather = it.weather,
                         airQuality = it.airQuality,
                         temperatureUnit = TemperatureChoice.entries.firstOrNull { choice -> choice.name == it.temperatureUnit }

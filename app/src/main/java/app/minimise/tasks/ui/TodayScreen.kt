@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -43,7 +44,7 @@ import app.minimise.core.Defaults
 import app.minimise.core.ui.ScreenScaffold
 
 @Composable
-fun TodayRoute(onClose: () -> Unit, viewModel: TodayViewModel = hiltViewModel()) {
+fun TodayRoute(onClose: () -> Unit, onOpenPlan: () -> Unit, viewModel: TodayViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.finished) { if (state.finished) onClose() }
     TodayScreen(
@@ -58,6 +59,7 @@ fun TodayRoute(onClose: () -> Unit, viewModel: TodayViewModel = hiltViewModel())
         onCarryOver = viewModel::onCarryOver,
         onTightenAccepted = viewModel::onTightenAccepted,
         onTightenDeclined = viewModel::onTightenDeclined,
+        onOpenPlan = onOpenPlan,
     )
 }
 
@@ -74,6 +76,7 @@ fun TodayScreen(
     onRemove: (Int) -> Unit = {},
     onDoneToggled: (Int) -> Unit = {},
     onCarryOver: (String) -> Unit = {},
+    onOpenPlan: () -> Unit = {},
 ) {
     ScreenScaffold(title = stringResource(R.string.today_title), modifier = Modifier.imePadding(), scrollable = true) {
         state.tightenOffer?.let { minutes ->
@@ -131,6 +134,12 @@ fun TodayScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 16.dp)) {
             OutlinedButton(onClick = onSave) { Text(stringResource(R.string.today_save)) }
             TextButton(onClick = onCancel) { Text(stringResource(R.string.today_cancel)) }
+        }
+        if (state.planOn) {
+            // Pulled left so the words, not their touch area, line up with the tasks.
+            TextButton(onClick = onOpenPlan, modifier = Modifier.padding(top = 16.dp).offset(x = (-12).dp)) {
+                Text(stringResource(R.string.today_open_plan), style = MaterialTheme.typography.titleMedium)
+            }
         }
     }
 }

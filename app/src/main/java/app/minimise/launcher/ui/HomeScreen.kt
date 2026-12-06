@@ -10,7 +10,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.unit.Dp
@@ -87,6 +93,8 @@ fun HomeScreen(
     focusSection: @Composable () -> Unit = {},
     digestLine: @Composable () -> Unit = {},
     eventLine: @Composable () -> Unit = {},
+    /** Now and next from the plan, one line each, in the space above the apps when they leave room for it. */
+    planLines: @Composable () -> Unit = {},
     appLockLine: @Composable () -> Unit = {},
     widgets: @Composable () -> Unit = {},
 ) {
@@ -142,17 +150,19 @@ fun HomeScreen(
         }
         appLockLine()
         val appNameStyle = appNameStyle(LocalAppearance.current.appNameSize)
-        // App names on the left; the user's icons in a small column on the right, as on a watch face.
-        Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            WholeRows(gap = APP_NAME_GAP, modifier = Modifier.weight(1f).fillMaxHeight()) {
-                state.slots.forEach { slot ->
-                    SlotRow(slot = slot, style = appNameStyle, onTap = { onSlotTapped(slot) }, onLongPress = { onSlotLongPressed(slot) })
+        LinesAboveApps(lines = { if (options.plan) planLines() }, modifier = Modifier.weight(1f).fillMaxWidth()) {
+            // App names on the left; the user's icons in a small column on the right, as on a watch face.
+            Row(modifier = Modifier.fillMaxWidth()) {
+                WholeRows(gap = APP_NAME_GAP, modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    state.slots.forEach { slot ->
+                        SlotRow(slot = slot, style = appNameStyle, onTap = { onSlotTapped(slot) }, onLongPress = { onSlotLongPressed(slot) })
+                    }
                 }
-            }
-            if (state.shortcuts.isNotEmpty()) {
-                WholeRows(gap = SHORTCUT_GAP, modifier = Modifier.padding(start = 16.dp).fillMaxHeight()) {
-                    state.shortcuts.forEach { shortcut ->
-                        ShortcutButton(shortcut, onTap = { onShortcutTapped(shortcut) }, onLongPress = { onShortcutLongPressed(shortcut) })
+                if (state.shortcuts.isNotEmpty()) {
+                    WholeRows(gap = SHORTCUT_GAP, modifier = Modifier.padding(start = 16.dp).fillMaxHeight()) {
+                        state.shortcuts.forEach { shortcut ->
+                            ShortcutButton(shortcut, onTap = { onShortcutTapped(shortcut) }, onLongPress = { onShortcutLongPressed(shortcut) })
+                        }
                     }
                 }
             }
@@ -215,7 +225,12 @@ fun HomeScreen(
  */
 @Composable
 private fun WholeRows(gap: Dp, modifier: Modifier, rows: @Composable () -> Unit) {
-    Layout(content = rows, modifier = modifier) { measurables, constraints ->
+    val policy = remember(gap) { WholeRowsPolicy(gap) }
+    Layout(content = rows, modifier = modifier, measurePolicy = policy)
+}
+
+private class WholeRowsPolicy(private val gap: Dp) : MeasurePolicy {
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val space = gap.roundToPx()
         val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)) }
         val shown = mutableListOf<Placeable>()
@@ -231,12 +246,58 @@ private fun WholeRows(gap: Dp, modifier: Modifier, rows: @Composable () -> Unit)
         } else {
             placeables.maxOfOrNull { it.width }?.coerceIn(constraints.minWidth, constraints.maxWidth) ?: constraints.minWidth
         }
-        layout(width, constraints.maxHeight) {
+        return layout(width, constraints.maxHeight) {
             var y = (constraints.maxHeight - height) / 2
             shown.forEach {
                 it.place(0, y)
                 y += it.height + space
             }
+        }
+    }
+
+    // The height every row needs, so the lines above the apps can give way to them.
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
+        stacked(measurables) { it.minIntrinsicHeight(width) }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
+        stacked(measurables) { it.maxIntrinsicHeight(width) }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+        measurables.maxOfOrNull { it.minIntrinsicWidth(Constraints.Infinity) } ?: 0
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+        measurables.maxOfOrNull { it.maxIntrinsicWidth(Constraints.Infinity) } ?: 0
+
+    private fun IntrinsicMeasureScope.stacked(measurables: List<IntrinsicMeasurable>, height: (IntrinsicMeasurable) -> Int): Int =
+        if (measurables.isEmpty()) 0 else measurables.sumOf(height) + gap.roundToPx() * (measurables.size - 1)
+}
+
+/**
+ * [lines] at the top of the space between the lines under the clock and the numbers at the bottom, then
+ * [apps] in what's left. The apps come first: each line shows only if every app row and icon still fits
+ * under it, so on a short screen the lines go, last first, rather than an app.
+ */
+@Composable
+private fun LinesAboveApps(lines: @Composable () -> Unit, modifier: Modifier, apps: @Composable () -> Unit) {
+    Layout(contents = listOf(lines, apps), modifier = modifier) { (lineMeasurables, appMeasurables), constraints ->
+        val appsMeasurable = appMeasurables.single()
+        val needed = appsMeasurable.maxIntrinsicHeight(constraints.maxWidth)
+        val shown = mutableListOf<Placeable>()
+        var used = 0
+        for (line in lineMeasurables) {
+            val placeable = line.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+            if (used + placeable.height + needed > constraints.maxHeight) break
+            shown += placeable
+            used += placeable.height
+        }
+        val appsPlaceable = appsMeasurable.measure(constraints.copy(minHeight = constraints.maxHeight - used, maxHeight = constraints.maxHeight - used))
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            var y = 0
+            shown.forEach {
+                it.place(0, y)
+                y += it.height
+            }
+            appsPlaceable.place(0, y)
         }
     }
 }

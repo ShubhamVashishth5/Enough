@@ -6,8 +6,8 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
 @Database(
-    entities = [EventEntity::class, AppEntity::class, PendingChangeEntity::class, GrantEntity::class, TaskEntity::class, SwapEntity::class, ScheduleEntity::class, KeyEntity::class, FocusSessionEntity::class, ModeEntity::class, BufferedNotificationEntity::class, NoteEntity::class, FriendCodeEntity::class, PlaceEntity::class, ModeStickerEntity::class, FriendAuthenticatorEntity::class],
-    version = 20,
+    entities = [EventEntity::class, AppEntity::class, PendingChangeEntity::class, GrantEntity::class, TaskEntity::class, SwapEntity::class, ScheduleEntity::class, KeyEntity::class, FocusSessionEntity::class, ModeEntity::class, BufferedNotificationEntity::class, NoteEntity::class, FriendCodeEntity::class, PlaceEntity::class, ModeStickerEntity::class, FriendAuthenticatorEntity::class, PlanEntity::class],
+    version = 21,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -29,6 +29,7 @@ import androidx.room.TypeConverters
         AutoMigration(from = 17, to = 18),
         AutoMigration(from = 18, to = 19),
         AutoMigration(from = 19, to = 20),
+        AutoMigration(from = 20, to = 21),
     ],
 )
 @TypeConverters(Converters::class)
@@ -64,6 +65,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun modeStickerDao(): ModeStickerDao
 
     abstract fun friendAuthenticatorDao(): FriendAuthenticatorDao
+
+    abstract fun planDao(): PlanDao
 
     companion object {
         const val NAME = "minimise.db"

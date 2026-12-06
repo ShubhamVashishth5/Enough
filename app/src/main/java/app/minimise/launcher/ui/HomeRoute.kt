@@ -23,6 +23,7 @@ import app.minimise.R
 import app.minimise.widgets.ui.HomeWidgets
 import app.minimise.launcher.QuickTools
 import app.minimise.calendar.ui.NextEventLine
+import app.minimise.plan.ui.PlanHomeLines
 import app.minimise.digest.ui.DigestHomeLine
 import app.minimise.focus.ui.FocusSection
 import app.minimise.protection.ui.AppLockHomeLine
@@ -36,6 +37,7 @@ fun HomeRoute(
     onOpenSettings: () -> Unit,
     onOpenPermissions: () -> Unit,
     onOpenToday: () -> Unit,
+    onOpenPlan: () -> Unit,
     onOpenDigest: () -> Unit,
     onOpenCapture: () -> Unit,
     onOpenInbox: () -> Unit,
@@ -85,6 +87,7 @@ fun HomeRoute(
         focusSection = { FocusSection(onOpenInbox = onOpenInbox) },
         digestLine = { DigestHomeLine(onOpenDigest = onOpenDigest) },
         eventLine = { NextEventLine() },
+        planLines = { PlanHomeLines(onOpenPlan = onOpenPlan) },
         appLockLine = { AppLockHomeLine() },
         widgets = { HomeWidgets() },
     )

@@ -185,9 +185,43 @@
         <item quantity="one">+%d more task</item>
         <item quantity="other">+%d more tasks</item>
     </plurals>
+    <string name="today_open_plan">Your day by the hour</string>
     <string name="today_set_tasks">Set today\'s tasks</string>
     <string name="today_yesterday">Left undone yesterday. Tap one to carry it over.</string>
     <string name="today_yesterday_full">Left undone yesterday. Today is full: remove a task to carry one over.</string>
+
+    <!-- Plan: the day by the hour -->
+    <string name="plan_title">Plan</string>
+    <string name="plan_hint">Tap free time to plan something, or a plan to change it.</string>
+    <string name="plan_free">%s free</string>
+    <string name="plan_nothing">Nothing planned</string>
+    <string name="plan_today">Today · %s</string>
+    <string name="plan_tomorrow">Tomorrow · %s</string>
+    <string name="plan_yesterday">Yesterday · %s</string>
+    <string name="plan_range">%1$s–%2$s</string>
+    <string name="plan_new">Plan something</string>
+    <string name="plan_change">Change plan</string>
+    <string name="plan_what">What</string>
+    <string name="plan_starts">Starts</string>
+    <string name="plan_ends">Ends</string>
+    <string name="plan_ends_summary">%1$s · %2$s</string>
+    <string name="plan_ends_next_day">%1$s the next day · %2$s</string>
+    <string name="plan_save">Save</string>
+    <string name="plan_delete">Delete</string>
+    <string name="plan_add_alongside">Add another at this time</string>
+    <string name="plan_home_now">Now</string>
+    <string name="plan_home_next">Next</string>
+    <string name="plan_home_until">%1$s · until %2$s</string>
+    <string name="plan_home_at">%1$s %2$s</string>
+    <string name="plan_home_empty">Plan your day</string>
+    <string name="a11y_plan_previous_day">Previous day</string>
+    <string name="a11y_plan_next_day">Next day</string>
+    <string name="a11y_plan_go_today">Go to today</string>
+    <string name="a11y_plan_at">Plan something at %s</string>
+    <string name="a11y_plan_here">Plan something here</string>
+    <string name="a11y_plan_change">Change</string>
+    <string name="a11y_plan_add_alongside">Plan something else at the same time</string>
+    <string name="a11y_open_plan">Open your plan</string>
 
     <!-- Onboarding -->
     <string name="onboarding_welcome_1">A home screen that helps you use your phone less.</string>
@@ -218,7 +252,7 @@
     <string name="settings_section_debug">Debug</string>
     <string name="settings_apps">Apps</string>
     <string name="settings_apps_summary">Choose which apps are tools, which pause to breathe first and which go in the Vault. Uninstall apps here too.</string>
-    <string name="settings_home_summary">Lock button, battery, alarm, music, weather, the status bar, and what each tap and swipe does</string>
+    <string name="settings_home_summary">Lock button, battery, alarm, music, your plan, weather, the status bar, and what each tap and swipe does</string>
 
     <!-- Apps (kinds) -->
     <string name="apps_title">Apps</string>
@@ -857,7 +891,7 @@
     </plurals>
     <string name="export_failed">Couldn\'t write the file.</string>
     <string name="settings_backup">Back up settings</string>
-    <string name="settings_backup_summary">Every setting in one file, to set up a new phone. Tap to choose where to save it. Physical keys go in only as fingerprints. The friend key stays out: set it up again on a new phone.</string>
+    <string name="settings_backup_summary">Every setting, and your plans from today on, in one file, to set up a new phone. Tap to choose where to save it. Physical keys go in only as fingerprints. The friend key stays out: set it up again on a new phone.</string>
     <string name="settings_restore">Restore settings</string>
     <string name="settings_restore_summary">Tap to pick a backup file. Anything stricter applies at once; anything looser waits 24 hours.</string>
     <string name="backup_saved">Settings saved.</string>
@@ -950,6 +984,8 @@
     <string name="home_option_alarm_summary">When your next alarm goes off, if one is set. Tap it on home to open your alarms.</string>
     <string name="home_option_music">Music</string>
     <string name="home_option_music_summary">What\'s playing in Spotify, YouTube Music or any other player, with Previous, Pause and Next. Tap the song to open the player.</string>
+    <string name="home_option_plan">Plan: now and next</string>
+    <string name="home_option_plan_summary">What you\'ve planned for now and next, above your apps. Tap it to plan your day by the hour. On a short screen it makes room for your apps first; the Today screen links to your plan too.</string>
     <string name="home_option_needs_notification_access">Needs notification access, which is off. Tap to allow it.</string>
     <string name="home_option_weather">Weather</string>
     <string name="home_option_weather_summary">The temperature and sky where you are. Tap it on home to refresh.</string>
@@ -974,6 +1010,8 @@
     <string name="gesture_long_press_icon_does">Choose its app, go back to Automatic, or remove it.</string>
     <string name="gesture_tap_task">Tap a task</string>
     <string name="gesture_tap_task_does">Ticks it off. Tap it again to undo, or untick it on the Today screen once it has made way for the next one.</string>
+    <string name="gesture_tap_plan">Tap the plan</string>
+    <string name="gesture_tap_plan_does">Opens your day by the hour, to plan something or change a plan. Hold a plan there to add another at the same time.</string>
     <string name="gesture_long_press_task">Long-press a task</string>
     <string name="gesture_long_press_task_does">Edit today\'s tasks: add more, put them in order, remove some. Home shows the top three still to do.</string>
     <string name="gesture_swipe_up">Swipe up</string>

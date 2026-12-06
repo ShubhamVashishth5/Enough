@@ -16,6 +16,10 @@ sealed interface Destination {
     @Serializable
     data object Today : Destination
 
+    /** The day by the hour. */
+    @Serializable
+    data object Plan : Destination
+
     @Serializable
     data object Settings : Destination
 

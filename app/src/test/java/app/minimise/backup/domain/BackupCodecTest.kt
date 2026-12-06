@@ -24,6 +24,7 @@ class BackupCodecTest {
         grayscaleMode = "VAULT_APPS",
         shortcuts = listOf(Backup.Shortcut("PHONE"), Backup.Shortcut("CHAT", "org.thoughtcrime.securesms")),
         appearance = Backup.Appearance(font = "SERIF", textSize = "LARGER", clockSize = "LARGE", appNameSize = "SMALL", iconSize = "LARGE"),
+        plans = listOf(Backup.Plan("Gym", start = "2026-12-06T07:00", end = "2026-12-06T08:00")),
     )
 
     @Test
@@ -58,6 +59,8 @@ class BackupCodecTest {
         assertEquals(BackupCodec.Decoded.Ok(Backup(version = 1, exportedAtMillis = 5, budgetMinutes = 20)), decoded)
         // No home section: a restore leaves this phone's home screen as it is.
         assertNull((decoded as BackupCodec.Decoded.Ok).backup.home)
+        // No plans section: a restore adds none.
+        assertNull(decoded.backup.plans)
     }
 
     @Test

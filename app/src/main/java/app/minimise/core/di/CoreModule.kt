@@ -18,6 +18,7 @@ import app.minimise.core.db.ModeStickerDao
 import app.minimise.core.db.NoteDao
 import app.minimise.core.db.PendingChangeDao
 import app.minimise.core.db.PlaceDao
+import app.minimise.core.db.PlanDao
 import app.minimise.core.db.ScheduleDao
 import app.minimise.core.db.SwapDao
 import app.minimise.core.db.TaskDao
@@ -108,6 +109,9 @@ object CoreProviders {
 
     @Provides
     fun friendAuthenticatorDao(db: AppDatabase): FriendAuthenticatorDao = db.friendAuthenticatorDao()
+
+    @Provides
+    fun planDao(db: AppDatabase): PlanDao = db.planDao()
 
     @Provides
     fun placeDao(db: AppDatabase): PlaceDao = db.placeDao()

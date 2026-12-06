@@ -53,6 +53,13 @@ rough location.
   own small white icons (Phone, Messages and Camera to start; Browser, Music, Maps, Mail, Chat, Notes and 30 or so more).
   Each opens the app you choose, or on Automatic, the phone's own phone, messages or camera app. Never a
   Vault app.
+- **Your day by the hour, if you want it.** Switch on Plan in Settings → Home screen and two lines sit above
+  your apps: what you planned for now, and until when, and what's next. Tap them (or the link on the Today
+  screen) for the whole day on one screen, from when your day starts to the same time the next morning:
+  plans drawn to scale, and each stretch with nothing planned folded into one line ("3 h free"). Tap free
+  time to plan something, or a plan to change or delete it, and use the arrows to plan other days. A plan,
+  not a tracker: no reminders and nothing to tick off. On a short screen the lines make way for your apps,
+  the second one first.
 - **Your font and text size.** Mono to start, or the phone's own font, a light one, condensed or serif; text
   smaller or larger than the phone's; and the size of the clock, the app names and the icons on home.
 - **Small lines under the clock, each one switchable.** Battery, the next alarm, what's playing (with
@@ -104,10 +111,11 @@ rough location.
 - **The system app lock.** On Android 17 QPR2 and later, while protection is below Full, home offers to
   put Vault apps behind the phone's own fingerprint lock, and to take it off again once it's back. Android
   asks you to confirm each one. Enough only ever removes locks it added.
-- **Backup and restore.** Every setting in one JSON file (the event log stays in the CSV export). Restoring
-  it on a new phone follows the same rule as everything else: stricter settings apply at once, looser ones
-  wait 24 hours, and nothing loosens during a lock period. A file from a newer version is refused. The
-  friend key isn't in the file (its setup key is the key itself), so set it up again on a new phone.
+- **Backup and restore.** Every setting in one JSON file, with your plans from today on (the event log stays
+  in the CSV export). Restoring it on a new phone follows the same rule as everything else: stricter
+  settings apply at once, looser ones wait 24 hours, and nothing loosens during a lock period. Plans in the
+  file are added beside the phone's own, and none is taken away. A file from a newer version is refused.
+  The friend key isn't in the file (its setup key is the key itself), so set it up again on a new phone.
 - **Private space.** On Android 15+, lock and unlock Private space from the launcher; its apps are hidden
   everywhere while it's locked.
 

@@ -103,6 +103,8 @@ data class HomeOptions(
     val nextAlarm: Boolean = true,
     /** What's playing, with previous, play/pause and next. Needs notification access. */
     val music: Boolean = true,
+    /** Now and next from the plan, above the apps. Off until switched on. */
+    val plan: Boolean = false,
     /** Temperature and sky from Open-Meteo, for the phone's rough location. */
     val weather: Boolean = false,
     /** US AQI from Open-Meteo, for the phone's rough location. */

@@ -122,6 +122,12 @@ fun HomeSettingsScreen(
             onNoteClick = onAllowNotificationAccess,
         )
         ToggleRow(
+            title = stringResource(R.string.home_option_plan),
+            summary = stringResource(R.string.home_option_plan_summary),
+            checked = options.plan,
+            onToggle = { onToggle { it.copy(plan = !it.plan) } },
+        )
+        ToggleRow(
             title = stringResource(R.string.home_option_weather),
             summary = stringResource(R.string.home_option_weather_summary),
             checked = options.weather,
@@ -179,6 +185,7 @@ fun HomeSettingsScreen(
         Gesture(R.string.gesture_long_press_icon, R.string.gesture_long_press_icon_does)
         Gesture(R.string.gesture_tap_task, R.string.gesture_tap_task_does)
         Gesture(R.string.gesture_long_press_task, R.string.gesture_long_press_task_does)
+        Gesture(R.string.gesture_tap_plan, if (options.plan) R.string.gesture_tap_plan_does else R.string.gesture_off)
         Gesture(R.string.gesture_swipe_up, R.string.gesture_swipe_up_does)
         Gesture(R.string.gesture_swipe_down, if (options.swipeDownShade) R.string.gesture_swipe_down_does else R.string.gesture_off)
         Gesture(R.string.gesture_swipe_left, R.string.gesture_swipe_left_does)

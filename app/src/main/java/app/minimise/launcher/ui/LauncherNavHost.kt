@@ -37,6 +37,7 @@ import app.minimise.capture.ui.CaptureRoute
 import app.minimise.capture.ui.InboxLink
 import app.minimise.capture.ui.InboxRoute
 import app.minimise.tasks.ui.TodayRoute
+import app.minimise.plan.ui.PlanRoute
 import app.minimise.feeds.ui.FeedsRoute
 import app.minimise.settings.ui.ApplyNowRoute
 import app.minimise.settings.ui.LockRoute
@@ -110,13 +111,20 @@ fun LauncherNavHost(
                 onOpenSettings = { navController.navigate(Destination.Settings) { launchSingleTop = true } },
                 onOpenPermissions = { navController.navigate(Destination.Permissions) { launchSingleTop = true } },
                 onOpenToday = openToday,
+                onOpenPlan = { navController.navigate(Destination.Plan) { launchSingleTop = true } },
                 onOpenDigest = { navController.navigate(Destination.Digest) { launchSingleTop = true } },
                 onOpenCapture = { navController.navigate(Destination.Capture) { launchSingleTop = true } },
                 onOpenInbox = { navController.navigate(Destination.Inbox) { launchSingleTop = true } },
             )
         }
         screen<Destination.Today> {
-            TodayRoute(onClose = { navController.popBackStack(Destination.Home, inclusive = false) })
+            TodayRoute(
+                onClose = { navController.popBackStack(Destination.Home, inclusive = false) },
+                onOpenPlan = { navController.navigate(Destination.Plan) { launchSingleTop = true } },
+            )
+        }
+        screen<Destination.Plan> {
+            PlanRoute()
         }
         screen<Destination.Search> {
             SearchRoute(onClose = { navController.popBackStack(Destination.Home, inclusive = false) })

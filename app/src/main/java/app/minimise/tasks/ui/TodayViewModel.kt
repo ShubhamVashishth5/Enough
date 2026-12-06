@@ -3,6 +3,7 @@ package app.minimise.tasks.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.minimise.core.Defaults
+import app.minimise.core.prefs.SettingsStore
 import app.minimise.core.time.DayBoundary
 import app.minimise.tasks.domain.TaskRepository
 import app.minimise.usage.domain.AutoTighten
@@ -13,6 +14,8 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -31,6 +34,11 @@ data class TodayUiState(
     val tightenOffer: Int? = null,
     /** Yesterday's tasks left undone, in their order. Only yesterday's: older ones are let go. */
     val yesterday: List<String> = emptyList(),
+    /**
+     * The plan is switched on: a link to the day by the hour, which is always reachable from here even when
+     * home has no room for its lines.
+     */
+    val planOn: Boolean = false,
 ) {
     val canAdd: Boolean get() = drafts.size < Defaults.MAX_TODAY_TASKS
 
@@ -57,12 +65,16 @@ class TodayViewModel @Inject constructor(
     private val autoTighten: AutoTighten,
     private val earnIt: EarnIt,
     dayBoundary: DayBoundary,
+    settingsStore: SettingsStore,
 ) : ViewModel() {
     private val day = dayBoundary.today()
     private val _uiState = MutableStateFlow(TodayUiState())
     val uiState: StateFlow<TodayUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            settingsStore.settings.map { it.home.plan }.distinctUntilChanged().collect { on -> _uiState.update { it.copy(planOn = on) } }
+        }
         viewModelScope.launch {
             val existing = taskRepository.tasksFor(day).map { TaskDraft(it.text, it.done) }
             val leftUndone = taskRepository.tasksFor(day.minusDays(1)).filter { !it.done }.map { it.text }

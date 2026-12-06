@@ -84,6 +84,7 @@ class DataStoreSettingsStore @Inject constructor(
                 battery = this[Keys.HOME_BATTERY] ?: defaults.home.battery,
                 nextAlarm = this[Keys.HOME_NEXT_ALARM] ?: defaults.home.nextAlarm,
                 music = this[Keys.HOME_MUSIC] ?: defaults.home.music,
+                plan = this[Keys.HOME_PLAN] ?: defaults.home.plan,
                 weather = this[Keys.HOME_WEATHER] ?: defaults.home.weather,
                 airQuality = this[Keys.HOME_AIR_QUALITY] ?: defaults.home.airQuality,
                 temperatureUnit = this[Keys.HOME_TEMPERATURE_UNIT]?.let { name -> TemperatureChoice.entries.firstOrNull { it.name == name } }
@@ -140,6 +141,7 @@ class DataStoreSettingsStore @Inject constructor(
         this[Keys.HOME_BATTERY] = settings.home.battery
         this[Keys.HOME_NEXT_ALARM] = settings.home.nextAlarm
         this[Keys.HOME_MUSIC] = settings.home.music
+        this[Keys.HOME_PLAN] = settings.home.plan
         this[Keys.HOME_WEATHER] = settings.home.weather
         this[Keys.HOME_AIR_QUALITY] = settings.home.airQuality
         this[Keys.HOME_TEMPERATURE_UNIT] = settings.home.temperatureUnit.name
@@ -192,6 +194,7 @@ class DataStoreSettingsStore @Inject constructor(
         val HOME_BATTERY = booleanPreferencesKey("home_battery")
         val HOME_NEXT_ALARM = booleanPreferencesKey("home_next_alarm")
         val HOME_MUSIC = booleanPreferencesKey("home_music")
+        val HOME_PLAN = booleanPreferencesKey("home_plan")
         val HOME_WEATHER = booleanPreferencesKey("home_weather")
         val HOME_AIR_QUALITY = booleanPreferencesKey("home_air_quality")
         val HOME_TEMPERATURE_UNIT = stringPreferencesKey("home_temperature_unit")
