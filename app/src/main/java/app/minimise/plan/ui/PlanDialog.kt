@@ -15,7 +15,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -41,6 +40,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.minimise.R
+import app.minimise.core.ui.RepeatingIconButton
 import app.minimise.core.ui.TimeDialog
 import app.minimise.core.ui.durationText
 import app.minimise.core.ui.timeText
@@ -48,8 +48,9 @@ import java.time.LocalTime
 import kotlin.time.Duration.Companion.minutes
 
 /**
- * Writes a new plan or changes one: what, when it starts and how long it lasts. The start moves a
- * quarter hour at a time and the length is one tap; tapping a time opens the clock for anything else.
+ * Writes a new plan or changes one: what, when it starts and how long it lasts. − and + move the whole
+ * plan five minutes at a time, and keep moving it while held; the length is one tap; tapping a time
+ * opens the clock for anything else.
  */
 @Composable
 fun PlanDialog(
@@ -91,11 +92,11 @@ fun PlanDialog(
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     FieldLabel(labels[0], labelWidth)
-                    IconButton(onClick = { onStartNudged(false) }, modifier = Modifier.offset(x = (-12).dp)) {
+                    RepeatingIconButton(onStep = { onStartNudged(false) }, modifier = Modifier.offset(x = (-12).dp)) {
                         Icon(painter = painterResource(R.drawable.ic_remove), contentDescription = stringResource(R.string.a11y_plan_earlier))
                     }
                     TimeValue(timeText(draft.start.toLocalTime()), modifier = Modifier.offset(x = (-12).dp), onClick = { picking = START })
-                    IconButton(onClick = { onStartNudged(true) }, modifier = Modifier.offset(x = (-12).dp)) {
+                    RepeatingIconButton(onStep = { onStartNudged(true) }, modifier = Modifier.offset(x = (-12).dp)) {
                         Icon(painter = painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.a11y_plan_later))
                     }
                 }

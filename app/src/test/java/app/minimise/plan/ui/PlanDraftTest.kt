@@ -16,15 +16,23 @@ class PlanDraftTest {
     }
 
     @Test
-    fun `the start moves a quarter hour at a time and keeps the length`() {
-        assertEquals(draft("17:15", "18:15"), draft("17:00", "18:00").nudged(later = true))
-        assertEquals(draft("16:45", "17:45"), draft("17:00", "18:00").nudged(later = false))
+    fun `the plan moves five minutes at a time and keeps the length`() {
+        assertEquals(draft("17:05", "18:05"), draft("17:00", "18:00").nudged(later = true))
+        assertEquals(draft("16:55", "17:55"), draft("17:00", "18:00").nudged(later = false))
     }
 
     @Test
-    fun `a start between quarters goes to the nearest one that way`() {
-        assertEquals(draft("07:15", "07:45"), draft("07:10", "07:40").nudged(later = true))
-        assertEquals(draft("07:00", "07:30"), draft("07:10", "07:40").nudged(later = false))
+    fun `a start between fives goes to the nearest one that way`() {
+        assertEquals(draft("07:15", "07:48"), draft("07:12", "07:45").nudged(later = true))
+        assertEquals(draft("07:10", "07:43"), draft("07:12", "07:45").nudged(later = false))
+    }
+
+    @Test
+    fun `a plan moves across midnight whole`() {
+        val late = PlanDraft(start = LocalDateTime.parse("2026-12-06T23:55"), end = LocalDateTime.parse("2026-12-07T00:25"))
+        val moved = PlanDraft(start = LocalDateTime.parse("2026-12-07T00:00"), end = LocalDateTime.parse("2026-12-07T00:30"))
+        assertEquals(moved, late.nudged(later = true))
+        assertEquals(late, moved.nudged(later = false))
     }
 
     @Test

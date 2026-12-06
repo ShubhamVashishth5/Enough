@@ -220,8 +220,8 @@
     <string name="a11y_plan_at">Plan something at %s</string>
     <string name="a11y_plan_here">Plan something here</string>
     <string name="a11y_plan_change">Change</string>
-    <string name="a11y_plan_earlier">Start a quarter hour earlier</string>
-    <string name="a11y_plan_later">Start a quarter hour later</string>
+    <string name="a11y_plan_earlier">Five minutes earlier</string>
+    <string name="a11y_plan_later">Five minutes later</string>
     <string name="a11y_plan_pick_time">pick a time</string>
     <string name="a11y_plan_add_alongside">Plan something else at the same time</string>
     <string name="a11y_open_plan">Open your plan</string>

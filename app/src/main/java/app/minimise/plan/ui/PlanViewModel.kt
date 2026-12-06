@@ -37,13 +37,16 @@ data class PlanDraft(val id: Long = 0, val title: String = "", val start: LocalD
     /** The same start, [minutes] long. */
     fun lasting(minutes: Long): PlanDraft = copy(end = start.plusMinutes(minutes))
 
-    /** The start moved to the next quarter hour ([later]) or the one before, keeping the length. */
+    /**
+     * The whole plan moved so it starts at the next five minutes ([later]) or the five before: the end
+     * moves with the start, so the length stays.
+     */
     fun nudged(later: Boolean): PlanDraft {
         val minute = start.truncatedTo(ChronoUnit.MINUTES)
-        val past = (minute.minute % QUARTER).toLong()
+        val past = (minute.minute % STEP).toLong()
         val moved = when {
-            later -> minute.plusMinutes(QUARTER - past)
-            past == 0L && start == minute -> minute.minusMinutes(QUARTER.toLong())
+            later -> minute.plusMinutes(STEP - past)
+            past == 0L && start == minute -> minute.minusMinutes(STEP.toLong())
             else -> minute.minusMinutes(past)
         }
         return copy(start = moved, end = moved.plus(Duration.between(start, end)))
@@ -53,7 +56,8 @@ data class PlanDraft(val id: Long = 0, val title: String = "", val start: LocalD
         /** The lengths the dialog sets with one tap, in minutes. */
         val LENGTHS: List<Long> = listOf(10, 15, 30, 60, 120, 180)
 
-        private const val QUARTER = 15
+        /** How far − and + move a plan, in minutes. */
+        const val STEP = 5
     }
 }
 
@@ -127,7 +131,7 @@ class PlanViewModel @Inject constructor(
 
     fun onLengthPicked(minutes: Long) = draft.update { it?.lasting(minutes) }
 
-    /** − and + beside the start: a quarter hour earlier or later, keeping the length. */
+    /** − and + beside the start: the plan five minutes earlier or later, keeping its length. */
     fun onStartNudged(later: Boolean) = draft.update { it?.nudged(later) }
 
     fun onSave() {
