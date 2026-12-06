@@ -1,0 +1,1 @@
+Planning is quicker: in a plan, tap a length (10 min, 15 min, 30 min, 1 h, 2 h or 3 h) instead of picking the end on the clock, and move the start a quarter hour at a time with - and +. Tap a time to use the clock for anything else.
