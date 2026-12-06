@@ -15,6 +15,7 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +32,29 @@ import kotlinx.coroutines.launch
 data class PlanDraft(val id: Long = 0, val title: String = "", val start: LocalDateTime, val end: LocalDateTime) {
     val isNew: Boolean get() = id == 0L
     val canSave: Boolean get() = title.isNotBlank()
+    val minutes: Long get() = Duration.between(start, end).toMinutes()
+
+    /** The same start, [minutes] long. */
+    fun lasting(minutes: Long): PlanDraft = copy(end = start.plusMinutes(minutes))
+
+    /** The start moved to the next quarter hour ([later]) or the one before, keeping the length. */
+    fun nudged(later: Boolean): PlanDraft {
+        val minute = start.truncatedTo(ChronoUnit.MINUTES)
+        val past = (minute.minute % QUARTER).toLong()
+        val moved = when {
+            later -> minute.plusMinutes(QUARTER - past)
+            past == 0L && start == minute -> minute.minusMinutes(QUARTER.toLong())
+            else -> minute.minusMinutes(past)
+        }
+        return copy(start = moved, end = moved.plus(Duration.between(start, end)))
+    }
+
+    companion object {
+        /** The lengths the dialog sets with one tap, in minutes. */
+        val LENGTHS: List<Long> = listOf(10, 15, 30, 60, 120, 180)
+
+        private const val QUARTER = 15
+    }
 }
 
 /**
@@ -100,6 +124,11 @@ class PlanViewModel @Inject constructor(
     }
 
     fun onEndPicked(time: LocalTime) = draft.update { it?.copy(end = PlanDay.endAfter(it.start, time)) }
+
+    fun onLengthPicked(minutes: Long) = draft.update { it?.lasting(minutes) }
+
+    /** − and + beside the start: a quarter hour earlier or later, keeping the length. */
+    fun onStartNudged(later: Boolean) = draft.update { it?.nudged(later) }
 
     fun onSave() {
         val current = draft.value?.takeIf { it.canSave } ?: return
