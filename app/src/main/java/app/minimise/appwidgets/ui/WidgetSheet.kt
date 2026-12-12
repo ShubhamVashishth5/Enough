@@ -67,6 +67,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -218,7 +219,7 @@ private fun WidgetsPage(
 
         if (!state.loaded) return@Column
         if (state.widgets.isEmpty()) {
-            EmptySheet(onAdd)
+            EmptySheet(hiddenCount = state.hiddenCount, onAdd = onAdd)
             return@Column
         }
 
@@ -246,7 +247,7 @@ private fun WidgetsPage(
             )
         }
 
-        Box(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+        Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             WidgetGridView(
                 widgets = state.widgets,
                 metrics = metrics,
@@ -257,22 +258,39 @@ private fun WidgetsPage(
                 onSelect = onSelect,
                 onResize = onResize,
             )
+            if (state.hiddenCount > 0) HiddenNote(state.hiddenCount)
         }
     }
 }
 
+/** No widgets to show: none added yet, or every one belongs to an app that's in the Vault or Hidden now. */
 @Composable
-private fun EmptySheet(onAdd: () -> Unit) {
+private fun EmptySheet(hiddenCount: Int, onAdd: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
-        Text(text = stringResource(R.string.widgets_empty), style = MaterialTheme.typography.bodyLarge)
-        Text(
-            text = stringResource(R.string.widgets_empty_explainer),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
-        )
+        if (hiddenCount > 0) {
+            HiddenNote(hiddenCount)
+        } else {
+            Text(text = stringResource(R.string.widgets_empty), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = stringResource(R.string.widgets_empty_explainer),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
         TextButton(onClick = onAdd, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.widgets_add)) }
     }
+}
+
+/** Says that widgets are kept off the sheet, so a widget whose app went into the Vault doesn't seem lost. */
+@Composable
+private fun HiddenNote(count: Int) {
+    Text(
+        text = pluralStringResource(R.plurals.widgets_hidden, count, count),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(vertical = 8.dp),
+    )
 }
 
 /** The picked widget's name and size, and every change that can be made to it, as buttons TalkBack reaches too. */
