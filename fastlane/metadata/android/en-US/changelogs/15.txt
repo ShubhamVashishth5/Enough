@@ -1,0 +1,1 @@
+Widgets, if you want them: switch on Widgets in Settings > Home screen and a Widgets icon joins the small icons on home. Tap it for a sheet of widgets from your apps, such as a clock, notes or your smart home controls. Hold a widget, or the icon, to resize, move or remove them. Vault apps' widgets are never offered, and a widget that opens a Breathe app still gets the pause.
