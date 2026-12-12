@@ -8,4 +8,8 @@
         <exclude domain="sharedpref" />
         <exclude domain="external" />
     </cloud-backup>
+    <!-- Android gives widgets new ids on another phone, so the widget sheet's list would point at nothing there. -->
+    <device-transfer>
+        <exclude domain="file" path="datastore/widgets.preferences_pb" />
+    </device-transfer>
 </data-extraction-rules>

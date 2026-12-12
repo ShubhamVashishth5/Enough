@@ -7,6 +7,7 @@ import app.minimise.apps.data.HomeSlotsInitializer
 import app.minimise.apps.domain.AppEntry
 import app.minimise.apps.domain.AppKind
 import app.minimise.apps.domain.AppRepository
+import app.minimise.appwidgets.data.AppWidgets
 import app.minimise.core.Defaults
 import app.minimise.core.prefs.HomeOptions
 import app.minimise.core.prefs.SettingsStore
@@ -66,6 +67,7 @@ class HomeViewModel @Inject constructor(
     private val shortcutDefaults: ShortcutDefaults,
     private val settingsStore: SettingsStore,
     private val placeTracker: PlaceTracker,
+    private val appWidgets: AppWidgets,
     dayBoundary: DayBoundary,
     todayUsage: TodayUsageProvider,
     homeSlotsInitializer: HomeSlotsInitializer,
@@ -100,6 +102,10 @@ class HomeViewModel @Inject constructor(
         val visible = apps.filter { it.kind in AppKind.VISIBLE }
         fun appFor(packageName: String?) = packageName?.let { name -> visible.firstOrNull { it.packageName == name } }
         val shown = list.mapIndexedNotNull { index, shortcut ->
+            if (shortcut.icon.opensWidgets) {
+                // A backup from another phone can bring the icon to one without widgets.
+                return@mapIndexedNotNull if (appWidgets.supported) HomeShortcut(index, shortcut.icon, app = null) else null
+            }
             appFor(shortcut.packageName ?: shortcut.icon.default?.let(defaults::get))?.let { HomeShortcut(index, shortcut.icon, it) }
         }
         val picker = editing?.let { index ->
@@ -190,8 +196,10 @@ class HomeViewModel @Inject constructor(
         editingSlot.value = null
     }
 
+    /** The Widgets icon opens the sheet, which [HomeRoute] shows; every other icon opens its app. */
     fun onShortcutTapped(shortcut: HomeShortcut) {
-        viewModelScope.launch { appOpener.open(shortcut.app) }
+        val app = shortcut.app ?: return
+        viewModelScope.launch { appOpener.open(app) }
     }
 
     fun onShortcutLongPressed(shortcut: HomeShortcut) {

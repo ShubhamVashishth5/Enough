@@ -9,15 +9,20 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import app.minimise.appwidgets.data.AppWidgets
 import app.minimise.core.ui.theme.MinimiseTheme
 import app.minimise.launcher.ui.Destination
 import app.minimise.launcher.ui.LauncherNavHost
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 @AndroidEntryPoint
 class HomeActivity : ComponentActivity() {
+    @Inject
+    lateinit var appWidgets: AppWidgets
+
     /** Emits when the Home button is pressed while this activity is already running. */
     private val homePresses = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
@@ -39,6 +44,17 @@ class HomeActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * A widget's settings screen reports back here: AppWidgetHost opens it with a request code and has no
+     * ActivityResult API. Everything else goes on to the ActivityResult launchers as before.
+     */
+    @Deprecated("Overrides the deprecated ComponentActivity.onActivityResult, which is still how AppWidgetHost results arrive.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        appWidgets.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -45,6 +45,7 @@ val ShortcutIcon.drawable: Int
         ShortcutIcon.KEY -> R.drawable.ic_glyph_key
         ShortcutIcon.HOME -> R.drawable.ic_glyph_home
         ShortcutIcon.STAR -> R.drawable.ic_glyph_star
+        ShortcutIcon.WIDGETS -> R.drawable.ic_glyph_widgets
     }
 
 /** What the icon stands for, as the user reads it when choosing one. */
@@ -87,4 +88,5 @@ val ShortcutIcon.label: Int
         ShortcutIcon.KEY -> R.string.shortcut_key
         ShortcutIcon.HOME -> R.string.shortcut_home
         ShortcutIcon.STAR -> R.string.shortcut_star
+        ShortcutIcon.WIDGETS -> R.string.shortcut_widgets
     }

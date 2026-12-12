@@ -25,6 +25,7 @@ import app.minimise.core.prefs.TemperatureChoice
 import app.minimise.core.ui.SettingsRow
 import app.minimise.core.ui.ScreenScaffold
 import app.minimise.core.ui.ToggleRow
+import app.minimise.launcher.domain.Shortcut
 import app.minimise.widgets.data.TemperatureUnits
 import app.minimise.widgets.domain.TemperatureUnit
 import timber.log.Timber
@@ -52,6 +53,7 @@ fun HomeSettingsRoute(onOpenPermissions: () -> Unit, onOpenShortcuts: () -> Unit
         },
         onOpenPermissions = onOpenPermissions,
         onOpenShortcuts = onOpenShortcuts,
+        onToggleWidgets = viewModel::onToggleWidgets,
     )
 }
 
@@ -63,6 +65,7 @@ fun HomeSettingsScreen(
     onAllowNotificationAccess: () -> Unit,
     onOpenPermissions: () -> Unit,
     onOpenShortcuts: () -> Unit,
+    onToggleWidgets: () -> Unit,
 ) {
     ScreenScaffold(title = stringResource(R.string.home_settings_title), scrollable = true) {
         Text(
@@ -79,6 +82,19 @@ fun HomeSettingsScreen(
             title = stringResource(R.string.shortcuts_title),
             summary = stringResource(R.string.home_option_shortcuts_summary),
             onClick = onOpenShortcuts,
+        )
+        val widgets = state.widgets
+        ToggleRow(
+            title = stringResource(R.string.home_option_widgets),
+            summary = stringResource(R.string.home_option_widgets_summary),
+            checked = widgets.on,
+            onToggle = onToggleWidgets,
+            note = when {
+                !widgets.supported -> stringResource(R.string.home_option_widgets_unsupported)
+                !widgets.fits -> stringResource(R.string.home_option_widgets_full, Shortcut.MAX)
+                else -> null
+            },
+            onNoteClick = if (widgets.supported && !widgets.fits) onOpenShortcuts else null,
         )
 
         ToggleRow(
@@ -183,6 +199,7 @@ fun HomeSettingsScreen(
         Gesture(R.string.gesture_long_press_app, R.string.gesture_long_press_app_does)
         Gesture(R.string.gesture_tap_icon, R.string.gesture_tap_icon_does)
         Gesture(R.string.gesture_long_press_icon, R.string.gesture_long_press_icon_does)
+        Gesture(R.string.gesture_tap_widgets, if (state.widgets.on) R.string.gesture_tap_widgets_does else R.string.gesture_off)
         Gesture(R.string.gesture_tap_task, R.string.gesture_tap_task_does)
         Gesture(R.string.gesture_long_press_task, R.string.gesture_long_press_task_does)
         Gesture(R.string.gesture_tap_plan, if (options.plan) R.string.gesture_tap_plan_does else R.string.gesture_off)

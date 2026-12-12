@@ -35,8 +35,13 @@ data class SlotPicker(val slot: Int, val choices: List<AppEntry>)
 
 data class TodayNumbers(val vaultTime: Duration, val unlocks: Int)
 
-/** [index] is the icon's place in the user's list, counting icons that aren't shown. */
-data class HomeShortcut(val index: Int, val icon: ShortcutIcon, val app: AppEntry)
+/**
+ * [index] is the icon's place in the user's list, counting icons that aren't shown. [app] is the app it
+ * opens; null only for the Widgets icon, which opens the widget sheet.
+ */
+data class HomeShortcut(val index: Int, val icon: ShortcutIcon, val app: AppEntry?) {
+    val opensWidgets: Boolean get() = icon.opensWidgets
+}
 
 /** [automatic] is the phone's own app for the icon, when it has one. */
 data class ShortcutPicker(val index: Int, val icon: ShortcutIcon, val automatic: AppEntry?, val choices: List<AppEntry>)

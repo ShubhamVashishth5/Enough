@@ -5,11 +5,13 @@ import androidx.lifecycle.viewModelScope
 import app.minimise.apps.domain.AppEntry
 import app.minimise.apps.domain.AppKind
 import app.minimise.apps.domain.AppRepository
+import app.minimise.appwidgets.data.AppWidgets
 import app.minimise.core.prefs.SettingsStore
 import app.minimise.launcher.data.ShortcutDefaults
 import app.minimise.launcher.domain.DefaultApp
 import app.minimise.launcher.domain.Shortcut
 import app.minimise.launcher.domain.ShortcutIcon
+import app.minimise.launcher.domain.WidgetsIcon
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,12 +37,16 @@ data class ShortcutItem(
     val automatic: AppEntry?,
 )
 
-/** Null [items] until settings load. [picking] is the icon whose app is being chosen. */
+/**
+ * Null [items] until settings load. [picking] is the icon whose app is being chosen. [icons] are those
+ * that can be added: every icon, apart from Widgets when it's there already or the phone has no widgets.
+ */
 data class ShortcutsUiState(
     val items: List<ShortcutItem>? = null,
     val choices: List<AppEntry> = emptyList(),
     val picking: ShortcutItem? = null,
     val adding: Boolean = false,
+    val icons: List<ShortcutIcon> = ShortcutIcon.entries,
 )
 
 /** Home's icons. Not rules: changes apply at once. */
@@ -49,6 +55,7 @@ class ShortcutsViewModel @Inject constructor(
     private val settingsStore: SettingsStore,
     appRepository: AppRepository,
     private val shortcutDefaults: ShortcutDefaults,
+    private val appWidgets: AppWidgets,
 ) : ViewModel() {
     private val defaultApps = MutableStateFlow<Map<DefaultApp, String>>(emptyMap())
     private val picking = MutableStateFlow<Int?>(null)
@@ -68,14 +75,23 @@ class ShortcutsViewModel @Inject constructor(
                     automatic = appFor(shortcut.icon.default?.let(defaults::get)),
                 )
             }
-            ShortcutsUiState(items = items, choices = visible, picking = picking?.let(items::getOrNull), adding = adding)
+            val widgetsAddable = appWidgets.supported && !WidgetsIcon.isOn(settings.shortcuts)
+            ShortcutsUiState(
+                items = items,
+                choices = visible,
+                picking = picking?.let(items::getOrNull)?.takeIf { !it.icon.opensWidgets },
+                adding = adding,
+                icons = ShortcutIcon.entries.filter { !it.opensWidgets || widgetsAddable },
+            )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShortcutsUiState())
 
     init {
         viewModelScope.launch { defaultApps.value = shortcutDefaults.resolve(DefaultApp.entries) }
     }
 
+    /** Choose the icon's app. The Widgets icon has none to choose. */
     fun onItemTapped(item: ShortcutItem) {
+        if (item.icon.opensWidgets) return
         picking.value = item.index
     }
 
@@ -117,17 +133,18 @@ class ShortcutsViewModel @Inject constructor(
         adding.value = false
     }
 
-    /** Adds [icon] on Automatic. An icon with no Automatic goes straight on to choosing its app. */
+    /** Adds [icon] on Automatic. An icon with no Automatic goes straight on to choosing its app; Widgets needs none. */
     fun onIconChosen(icon: ShortcutIcon) {
         adding.value = false
         viewModelScope.launch {
             var added: Int? = null
             settingsStore.update { settings ->
                 if (settings.shortcuts.size >= Shortcut.MAX) return@update settings
+                if (icon.opensWidgets && WidgetsIcon.isOn(settings.shortcuts)) return@update settings
                 added = settings.shortcuts.size
                 settings.copy(shortcuts = settings.shortcuts + Shortcut(icon))
             }
-            if (icon.default == null) added?.let { picking.value = it }
+            if (icon.default == null && !icon.opensWidgets) added?.let { picking.value = it }
         }
     }
 
