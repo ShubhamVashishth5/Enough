@@ -1128,6 +1128,10 @@
     <string name="widgets_done">Done</string>
     <string name="widgets_empty">No widgets yet.</string>
     <string name="widgets_empty_explainer">Add one from any app that has widgets. Vault apps\' widgets aren\'t offered, and a widget leaves the sheet while its app is in the Vault.</string>
+    <plurals name="widgets_hidden">
+        <item quantity="one">%d widget is hidden while its app is in the Vault or Hidden.</item>
+        <item quantity="other">%d widgets are hidden while their apps are in the Vault or Hidden.</item>
+    </plurals>
     <string name="widgets_edit_hint">Tap a widget to resize, move or remove it, or drag the dots on its edges.</string>
     <string name="widgets_selected">%1$s · %2$d × %3$d</string>
     <string name="widgets_narrower">Narrower</string>

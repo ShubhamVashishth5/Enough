@@ -57,6 +57,8 @@ sealed interface WidgetRequest {
 data class WidgetSheetUiState(
     val loaded: Boolean = false,
     val widgets: List<SheetWidget> = emptyList(),
+    /** Widgets kept off the sheet while their apps are in the Vault or Hidden. */
+    val hiddenCount: Int = 0,
     /** Editing: widgets don't take taps, and one can be picked to resize, move or remove. */
     val editing: Boolean = false,
     val selectedId: Int? = null,
@@ -107,19 +109,23 @@ class WidgetSheetViewModel @Inject constructor(
     /** Short notes for a toast, as string resources. */
     val messages: SharedFlow<Int> = messageEvents.asSharedFlow()
 
+    /** The widgets to show, and how many are kept off the sheet while their apps are in the Vault or Hidden. */
     private val shown = combine(store.widgets, kinds) { placed, kinds ->
+        val allowed = WidgetRules.shown(placed, kinds)
         // Android's details for each widget: a widget it no longer knows (its app removed) is left out until pruned.
-        WidgetRules.shown(placed, kinds).mapNotNull { widget ->
+        val widgets = allowed.mapNotNull { widget ->
             appWidgets.info(widget.id)?.let { info ->
                 SheetWidget(widget, appWidgets.label(info), appWidgets.spec(info), appWidgets.reconfigurable(info))
             }
         }
+        widgets to placed.size - allowed.size
     }.flowOn(Dispatchers.IO)
 
-    val uiState: StateFlow<WidgetSheetUiState> = combine(shown, kinds, local, catalog) { widgets, kinds, local, catalog ->
+    val uiState: StateFlow<WidgetSheetUiState> = combine(shown, kinds, local, catalog) { (widgets, hidden), kinds, local, catalog ->
         WidgetSheetUiState(
             loaded = true,
             widgets = widgets,
+            hiddenCount = hidden,
             editing = local.editing && widgets.isNotEmpty(),
             selectedId = local.selectedId?.takeIf { id -> widgets.any { it.id == id } },
             page = local.page,
