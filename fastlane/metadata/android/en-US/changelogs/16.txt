@@ -1,0 +1,1 @@
+The widget sheet now says how many widgets it's keeping off while their apps are in the Vault or Hidden, so a widget whose app went into the Vault doesn't seem lost. It comes back when the app comes out.
