@@ -1005,6 +1005,10 @@
     <string name="home_option_needs_location">Weather and air quality need your location. Tap to allow it.</string>
     <string name="home_option_internet_note">Weather and air quality are the only parts of Enough that use the internet. They come from Open-Meteo, which is sent your rough location, rounded to about a kilometre, and nothing else. Both stay off until you switch them on.</string>
     <string name="home_option_shortcuts_summary">Small white icons on the right, such as Phone, Messages and Camera, each for an app you choose</string>
+    <string name="home_option_widgets">Widgets</string>
+    <string name="home_option_widgets_summary">A sheet of widgets from your apps, such as a clock, notes or your smart home, opened from a Widgets icon on the right of home. Never a Vault app\'s.</string>
+    <string name="home_option_widgets_full">Home has room for %d icons, and they\'re all taken. Remove one in Icons on home to make room for Widgets.</string>
+    <string name="home_option_widgets_unsupported">This phone doesn\'t support widgets.</string>
     <string name="home_gestures_title">Taps and swipes on home</string>
     <string name="gesture_tap_app">Tap an app</string>
     <string name="gesture_tap_app_does">Opens it. Breathe and Vault apps pause first.</string>
@@ -1014,6 +1018,8 @@
     <string name="gesture_tap_icon_does">Opens its app. A Breathe app pauses first.</string>
     <string name="gesture_long_press_icon">Long-press an icon</string>
     <string name="gesture_long_press_icon_does">Choose its app, go back to Automatic, or remove it.</string>
+    <string name="gesture_tap_widgets">Tap the Widgets icon</string>
+    <string name="gesture_tap_widgets_does">Your widgets, in a sheet from the bottom. Hold the icon, or a widget, to resize, move or remove them.</string>
     <string name="gesture_tap_task">Tap a task</string>
     <string name="gesture_tap_task_does">Ticks it off. Tap it again to undo, or untick it on the Today screen once it has made way for the next one.</string>
     <string name="gesture_tap_plan">Tap the plan</string>
@@ -1112,6 +1118,34 @@
     <string name="shortcut_key">Passwords</string>
     <string name="shortcut_home">Smart home</string>
     <string name="shortcut_star">Star</string>
+    <string name="shortcut_widgets">Widgets</string>
+    <string name="shortcut_widgets_summary">Opens your widgets</string>
+
+    <!-- Widget sheet -->
+    <string name="widgets_title">Widgets</string>
+    <string name="widgets_add">Add a widget</string>
+    <string name="widgets_edit">Edit</string>
+    <string name="widgets_done">Done</string>
+    <string name="widgets_empty">No widgets yet.</string>
+    <string name="widgets_empty_explainer">Add one from any app that has widgets. Vault apps\' widgets aren\'t offered, and a widget leaves the sheet while its app is in the Vault.</string>
+    <string name="widgets_edit_hint">Tap a widget to resize, move or remove it, or drag the dots on its edges.</string>
+    <string name="widgets_selected">%1$s · %2$d × %3$d</string>
+    <string name="widgets_narrower">Narrower</string>
+    <string name="widgets_wider">Wider</string>
+    <string name="widgets_shorter">Shorter</string>
+    <string name="widgets_taller">Taller</string>
+    <string name="widgets_move_earlier">Move earlier</string>
+    <string name="widgets_move_later">Move later</string>
+    <string name="widgets_settings">Settings</string>
+    <string name="widgets_remove">Remove</string>
+    <string name="widgets_search_hint">Search widgets</string>
+    <string name="widgets_loading">Finding widgets…</string>
+    <string name="widgets_none_installed">None of your apps has widgets to add.</string>
+    <string name="widgets_none_match">No widgets match.</string>
+    <string name="widgets_vault_note">Vault apps\' widgets aren\'t listed.</string>
+    <string name="widgets_size">%1$d × %2$d</string>
+    <string name="widgets_add_failed">Couldn\'t add that widget.</string>
+    <string name="widgets_settings_failed">That widget\'s settings didn\'t open.</string>
 
     <!-- Read out by TalkBack -->
     <string name="a11y_search_apps">Search apps</string>
@@ -1128,6 +1162,10 @@
     <string name="a11y_edit_tasks">edit today\'s tasks</string>
     <string name="a11y_notifications">Notifications</string>
     <string name="a11y_back">Back</string>
+    <string name="a11y_edit_widgets">edit widgets</string>
+    <string name="a11y_widget_select">select</string>
+    <string name="a11y_widget_size">%1$d by %2$d</string>
+    <string name="a11y_widgets_back">Back to your widgets</string>
     <string name="a11y_open_player">open the player</string>
     <string name="a11y_app_actions">app info or uninstall</string>
     <string name="a11y_task_up">Move %s up</string>

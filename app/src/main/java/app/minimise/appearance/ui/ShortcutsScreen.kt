@@ -105,7 +105,7 @@ fun ShortcutsScreen(
         }
     }
 
-    if (state.adding) IconChooser(onChoose = onIconChosen, onDismiss = onAddDismissed)
+    if (state.adding) IconChooser(icons = state.icons, onChoose = onIconChosen, onDismiss = onAddDismissed)
 
     state.picking?.let { item ->
         AppPickerDialog(
@@ -133,6 +133,7 @@ private fun ItemRow(
 ) {
     val name = stringResource(item.icon.label)
     val summary = when {
+        item.icon.opensWidgets -> stringResource(R.string.shortcut_widgets_summary)
         item.missing -> stringResource(R.string.shortcuts_app_missing)
         item.chosen != null -> item.chosen.label
         item.icon.default != null -> automaticText(item.automatic)
@@ -144,7 +145,13 @@ private fun ItemRow(
             horizontalArrangement = Arrangement.spacedBy(20.dp),
             modifier = Modifier
                 .weight(1f)
-                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.a11y_change_app), onClick = onTap)
+                .then(
+                    if (item.icon.opensWidgets) {
+                        Modifier
+                    } else {
+                        Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.a11y_change_app), onClick = onTap)
+                    },
+                )
                 .padding(vertical = 14.dp),
         ) {
             Icon(painter = painterResource(item.icon.drawable), contentDescription = null, modifier = Modifier.size(26.dp))
@@ -171,9 +178,9 @@ private fun SmallButton(icon: Int, description: String, enabled: Boolean, onClic
     }
 }
 
-/** Every icon Enough ships, with its name, to add one. */
+/** Every icon that can be added ([icons]), with its name, to add one. */
 @Composable
-private fun IconChooser(onChoose: (ShortcutIcon) -> Unit, onDismiss: () -> Unit) {
+private fun IconChooser(icons: List<ShortcutIcon>, onChoose: (ShortcutIcon) -> Unit, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.extraLarge) {
             Column(modifier = Modifier.padding(vertical = 20.dp)) {
@@ -186,7 +193,7 @@ private fun IconChooser(onChoose: (ShortcutIcon) -> Unit, onDismiss: () -> Unit)
                     columns = GridCells.Adaptive(minSize = 80.dp),
                     modifier = Modifier.heightIn(max = 440.dp).padding(horizontal = 12.dp),
                 ) {
-                    items(ShortcutIcon.entries, key = { it.name }) { icon ->
+                    items(icons, key = { it.name }) { icon ->
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp),

@@ -17,6 +17,24 @@ data class Shortcut(val icon: ShortcutIcon, val packageName: String? = null) {
     }
 }
 
+/**
+ * The widget sheet is on exactly while home has the Widgets icon: the icon is the only way to open it, so
+ * the setting and the icon can never disagree.
+ */
+object WidgetsIcon {
+    fun isOn(shortcuts: List<Shortcut>): Boolean = shortcuts.any { it.icon.opensWidgets }
+
+    /** Room for it: it's there already, or home has fewer than [Shortcut.MAX] icons. */
+    fun fits(shortcuts: List<Shortcut>): Boolean = isOn(shortcuts) || shortcuts.size < Shortcut.MAX
+
+    /** On adds the icon at the end, if it [fits]; off takes it away. */
+    fun set(shortcuts: List<Shortcut>, on: Boolean): List<Shortcut> = when {
+        !on -> shortcuts.filterNot { it.icon.opensWidgets }
+        isOn(shortcuts) || !fits(shortcuts) -> shortcuts
+        else -> shortcuts + Shortcut(ShortcutIcon.WIDGETS)
+    }
+}
+
 /** How a phone finds its own app for an icon, when the user hasn't chosen one. */
 enum class DefaultApp {
     DIALER,
@@ -78,6 +96,13 @@ enum class ShortcutIcon(val default: DefaultApp?) {
     KEY(null),
     HOME(null),
     STAR(null),
+
+    /** Opens the widget sheet, never an app. Home has it while Settings → Home screen → Widgets is on. */
+    WIDGETS(null),
+    ;
+
+    /** True for the one icon that opens something of Enough's own rather than an app. */
+    val opensWidgets: Boolean get() = this == WIDGETS
 }
 
 /**

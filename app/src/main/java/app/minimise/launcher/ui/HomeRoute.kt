@@ -10,6 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -20,6 +23,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import app.minimise.R
+import app.minimise.appwidgets.ui.WidgetSheet
 import app.minimise.widgets.ui.HomeWidgets
 import app.minimise.launcher.QuickTools
 import app.minimise.calendar.ui.NextEventLine
@@ -49,8 +53,15 @@ fun HomeRoute(
         viewModel.onResume()
     }
 
+    var widgetSheet by rememberSaveable { mutableStateOf(WidgetSheetState.CLOSED) }
+
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
-    LaunchedEffect(homePresses) { homePresses.collect { viewModel.onHomePressed() } }
+    LaunchedEffect(homePresses) {
+        homePresses.collect {
+            widgetSheet = WidgetSheetState.CLOSED
+            viewModel.onHomePressed()
+        }
+    }
     LaunchedEffect(state.promptToday) {
         if (state.promptToday) {
             viewModel.onTodayPromptShown()
@@ -79,8 +90,8 @@ fun HomeRoute(
         onFixProtection = onOpenPermissions,
         onTaskTapped = viewModel::onTaskTapped,
         onEditTasks = onOpenToday,
-        onShortcutTapped = viewModel::onShortcutTapped,
-        onShortcutLongPressed = viewModel::onShortcutLongPressed,
+        onShortcutTapped = { if (it.opensWidgets) widgetSheet = WidgetSheetState.OPEN else viewModel.onShortcutTapped(it) },
+        onShortcutLongPressed = { if (it.opensWidgets) widgetSheet = WidgetSheetState.EDITING else viewModel.onShortcutLongPressed(it) },
         onShortcutAppPicked = viewModel::onShortcutAppPicked,
         onShortcutRemoved = viewModel::onShortcutRemoved,
         onShortcutPickerDismissed = viewModel::onShortcutPickerDismissed,
@@ -91,7 +102,14 @@ fun HomeRoute(
         appLockLine = { AppLockHomeLine() },
         widgets = { HomeWidgets() },
     )
+
+    if (widgetSheet != WidgetSheetState.CLOSED) {
+        WidgetSheet(startEditing = widgetSheet == WidgetSheetState.EDITING, onDismiss = { widgetSheet = WidgetSheetState.CLOSED })
+    }
 }
+
+/** The widget sheet: opened from home's Widgets icon, or by holding it to start editing. Kept across rotation. */
+private enum class WidgetSheetState { CLOSED, OPEN, EDITING }
 
 /**
  * While home is on screen (and only then), hides the status bar. A swipe in from the top edge shows it

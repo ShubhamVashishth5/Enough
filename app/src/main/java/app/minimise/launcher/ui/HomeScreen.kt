@@ -309,16 +309,17 @@ private val APP_NAME_GAP = 4.dp
 fun automaticText(app: AppEntry?): String =
     app?.let { stringResource(R.string.shortcut_automatic_app, it.label) } ?: stringResource(R.string.shortcut_automatic_none)
 
-/** One of the user's icons, which can be long-pressed to choose its app. */
+/** One of the user's icons, which can be long-pressed to choose its app (or, for Widgets, to edit them). */
 @Composable
 private fun ShortcutButton(shortcut: HomeShortcut, onTap: () -> Unit, onLongPress: () -> Unit) {
     val name = stringResource(shortcut.icon.label)
+    val app = shortcut.app
     RoundIcon(
         icon = shortcut.icon.drawable,
-        description = if (name == shortcut.app.label) name else stringResource(R.string.a11y_shortcut, name, shortcut.app.label),
+        description = if (app == null || name == app.label) name else stringResource(R.string.a11y_shortcut, name, app.label),
         onTap = onTap,
         onLongPress = onLongPress,
-        longPressLabel = stringResource(R.string.a11y_change_app),
+        longPressLabel = stringResource(if (shortcut.opensWidgets) R.string.a11y_edit_widgets else R.string.a11y_change_app),
     )
 }
 

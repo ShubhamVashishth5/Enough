@@ -53,6 +53,13 @@ rough location.
   own small white icons (Phone, Messages and Camera to start; Browser, Music, Maps, Mail, Chat, Notes and 30 or so more).
   Each opens the app you choose, or on Automatic, the phone's own phone, messages or camera app. Never a
   Vault app.
+- **Widgets, if you want them.** Switch on Widgets in Settings → Home screen and a Widgets icon joins the
+  small icons; tap it for a sheet of widgets from the bottom of the screen, such as a clock, notes or your
+  smart home controls. Add any app's widgets (there's a search box), and hold one to resize it, a cell at a
+  time, by dragging the dots on its edges or with the buttons; move it, open its settings if it has them,
+  or remove it. Holding the icon opens the sheet ready to edit. Vault and Hidden apps' widgets are never
+  offered, and a widget leaves the sheet while its app is in the Vault. A widget that opens a Breathe app
+  still gets the pause.
 - **Your day by the hour, if you want it.** Switch on Plan in Settings → Home screen and two lines sit above
   your apps: what you planned for now, and until when, and what's next. Tap them (or the link on the Today
   screen) for the whole day on one screen, from when your day starts to the same time the next morning:
@@ -116,6 +123,7 @@ rough location.
   settings apply at once, looser ones wait 24 hours, and nothing loosens during a lock period. Plans in the
   file are added beside the phone's own, and none is taken away. A file from a newer version is refused.
   The friend key isn't in the file (its setup key is the key itself), so set it up again on a new phone.
+  Nor are the widgets on the widget sheet: Android ties a widget to the phone it was added on.
 - **Private space.** On Android 15+, lock and unlock Private space from the launcher; its apps are hidden
   everywhere while it's locked.
 
@@ -166,6 +174,7 @@ apps) or **home screen only**.
 | Device admin | The uninstall guard. It asks for no device policies; being an admin is what blocks uninstalling. |
 | Write secure settings | Grayscale. Only ADB can grant it. |
 | Boot completed, set alarm | Re-arming the digest, weekly report and calendar focus alarms after a restart; opening your alarms from home. |
+| Create widgets | The widget sheet. Not in the manifest: Android asks "Allow Enough to create widgets and access their data?" the first time you add one. |
 
 The `INTERNET` permission is there for one thing: home's weather and air quality lines. They are off
 until you switch them on in Settings → Home screen. Then, when home is shown and the last reading is
@@ -175,7 +184,8 @@ about 45 km outside Europe, with the AQI averaged over 24 hours, so it's an esti
 sensor reading. The request carries the phone's coarse location rounded to
 two decimal places (about a kilometre) and a User-Agent of `Enough`, and nothing else: no usage data, no
 identifiers. Nothing else in the app uses the network. It uses no Google Play Services, Firebase or
-analytics.
+analytics. Widgets on the widget sheet are drawn by their own apps, which reach the network as they would
+on any home screen; Enough sends nothing for them.
 
 ## Honest limits
 
